@@ -7,6 +7,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="ことばボード" />
   <title>ことばボード</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#4a8f8c" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
   <style>
     :root {
       --bg: #f8f6f1;
@@ -952,9 +956,6 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    /* ============================
-       定数・選択肢定義
-       ============================ */
     const STORAGE_KEYS = {
       CHILDREN: 'kotobaboard_children_v1',
       RECORDS: 'kotobaboard_records_v1',
@@ -1024,9 +1025,6 @@
       { label: 'おとなに あいずを だす', emoji: '✋' }
     ];
 
-    /* ============================
-       アプリ状態
-       ============================ */
     let state = {
       children: [],
       records: [],
@@ -1041,9 +1039,6 @@
       isSyncing: false
     };
 
-    /* ============================
-       初期化・ローカルストレージ
-       ============================ */
     function loadState() {
       try {
         state.children = JSON.parse(localStorage.getItem(STORAGE_KEYS.CHILDREN) || '[]');
@@ -1085,9 +1080,6 @@
       return Boolean(state.settings.gasUrl && state.settings.apiKey);
     }
 
-    /* ============================
-       画面遷移
-       ============================ */
     function showScreen(name) {
       document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
       const target = document.getElementById('screen-' + name);
@@ -1137,9 +1129,6 @@
       return `${y}/${m}/${day} ${h}:${min}`;
     }
 
-    /* ============================
-       ログイン＆子ども登録
-       ============================ */
     function renderLogin() {
       const listEl = document.getElementById('childList');
       let html = '';
@@ -1215,9 +1204,6 @@
       showScreen('login');
     }
 
-    /* ============================
-       ホーム画面
-       ============================ */
     function renderHome() {
       const child = getCurrentChild();
       if (!child) {
@@ -1233,9 +1219,6 @@
       document.getElementById('settingsLockLabel').textContent = lockText;
     }
 
-    /* ============================
-       記録ウィザード（8ステップ）
-       ============================ */
     function startWizard() {
       const child = getCurrentChild();
       if (!child) return;
@@ -1484,9 +1467,6 @@
       syncWithGas(false);
     }
 
-    /* ============================
-       これまでの記録画面
-       ============================ */
     function openHistory() {
       showScreen('history');
     }
@@ -1526,9 +1506,6 @@
       `).join('');
     }
 
-    /* ============================
-       レポート＆グラフ＆AIプロンプト生成
-       ============================ */
     function setReportPeriod(period) {
       state.reportPeriod = period;
       document.querySelectorAll('.period-btn').forEach(btn => {
@@ -1668,7 +1645,6 @@
         });
       }
 
-      // 子どもと一緒に振り返るためのイラスト付きインフォグラフィック出力用プロンプト
       lines.push('---');
       lines.push('## 🎨 AIへの指示：子どもといっしょに見る「イラスト付きふりかえりシート」の作成プロンプト');
       lines.push('');
@@ -1728,9 +1704,6 @@
       showToast(`${filename} を保存しました`);
     }
 
-    /* ============================
-       おとな用PINロック
-       ============================ */
     function requestAdultAccess(targetScreen) {
       if (!state.settings.pin) {
         showScreen(targetScreen);
@@ -1810,9 +1783,6 @@
       }
     }
 
-    /* ============================
-       設定画面
-       ============================ */
     function renderSettings() {
       document.getElementById('inputGasUrl').value = state.settings.gasUrl || '';
       document.getElementById('inputApiKey').value = state.settings.apiKey || '';
@@ -1868,9 +1838,6 @@
       }
     }
 
-    /* ============================
-       GAS との同期ロジック
-       ============================ */
     function countUnsynced() {
       const uc = state.children.filter(c => c._unsynced).length;
       const ur = state.records.filter(r => r._unsynced).length;
@@ -1936,11 +1903,9 @@
           throw new Error(data.error || '同期エラー');
         }
 
-        // サーバーからの全データとローカル未送信データをマージ（重複排除）
         mergeRemoteData(data.children || [], data.records || [], data.syncedChildIds || [], data.syncedRecordIds || []);
         saveLocal();
 
-        // 表示中の画面を最新化
         if (document.getElementById('screen-login').classList.contains('active')) renderLogin();
         if (document.getElementById('screen-home').classList.contains('active')) renderHome();
         if (document.getElementById('screen-history').classList.contains('active')) renderHistory();
@@ -1961,7 +1926,6 @@
       const syncedChildSet = new Set(syncedChildIds);
       const syncedRecordSet = new Set(syncedRecordIds);
 
-      // Children マージ
       const childMap = new Map();
       remoteChildren.forEach(c => {
         if (c.childId) childMap.set(c.childId, Object.assign({}, c, { _unsynced: false }));
@@ -1976,7 +1940,6 @@
       });
       state.children = Array.from(childMap.values());
 
-      // Records マージ
       const recMap = new Map();
       remoteRecords.forEach(r => {
         if (r.recordId) recMap.set(r.recordId, Object.assign({}, r, { _unsynced: false }));
@@ -1992,9 +1955,6 @@
       state.records = Array.from(recMap.values());
     }
 
-    /* ============================
-       起動処理
-       ============================ */
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
       updateSyncBadge();
@@ -2005,7 +1965,6 @@
         showScreen('login');
       }
 
-      // 起動時にオンライン＆設定済みならバックグラウンド同期
       if (navigator.onLine && isGasConfigured()) {
         syncWithGas(false);
       }
