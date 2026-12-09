@@ -1,0 +1,2021 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ことばボード" />
+  <title>ことばボード</title>
+  <style>
+    :root {
+      --bg: #f8f6f1;
+      --surface: #ffffff;
+      --surface-soft: #f2efe9;
+      --primary: #4a8f8c;
+      --primary-dark: #356e6b;
+      --primary-light: #e5f2f1;
+      --accent: #e89b5a;
+      --accent-light: #fdf1e6;
+      --danger: #d96b6b;
+      --danger-light: #fceaea;
+      --text: #2f3635;
+      --text-sub: #667270;
+      --border: #e0dbd1;
+      --radius: 20px;
+      --radius-sm: 14px;
+      --shadow: 0 4px 16px rgba(47, 54, 53, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "BIZ UDPGothic", -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    .app-container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 20px 20px 60px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Header / Top Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .app-title {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+    .sync-pill.unsynced {
+      background: var(--accent-light);
+      border-color: var(--accent);
+      color: #8f4e16;
+      font-weight: 700;
+    }
+    .sync-pill.synced {
+      background: var(--primary-light);
+      border-color: #b7dbd9;
+      color: var(--primary-dark);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(224, 219, 209, 0.7);
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin: 0 0 8px;
+      color: var(--text);
+    }
+    .section-desc {
+      font-size: 0.98rem;
+      color: var(--text-sub);
+      margin: 0 0 18px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 15px 22px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease;
+      min-height: 54px;
+    }
+    .btn:active {
+      transform: scale(0.98);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-soft {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+    }
+    .btn-danger {
+      background: var(--danger-light);
+      color: var(--danger);
+      border: 1.5px solid #f2c4c4;
+    }
+    .btn-block {
+      width: 100%;
+    }
+    .btn-lg {
+      padding: 22px 28px;
+      font-size: 1.35rem;
+      border-radius: var(--radius);
+    }
+    .btn-sm {
+      padding: 9px 14px;
+      font-size: 0.95rem;
+      min-height: 40px;
+    }
+
+    /* Child Login Grid */
+    .child-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .child-card-btn {
+      background: var(--surface);
+      border: 2.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow);
+    }
+    .child-card-btn:hover, .child-card-btn:active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+    .child-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+    }
+    .child-name {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text);
+      word-break: break-all;
+    }
+    .child-id-sub {
+      font-size: 0.82rem;
+      color: var(--text-sub);
+    }
+    .child-add-btn {
+      border-style: dashed;
+      border-color: var(--primary);
+      background: #fbfdfd;
+      color: var(--primary-dark);
+    }
+
+    /* Home Menu */
+    .home-hero {
+      background: linear-gradient(135deg, #e5f2f1 0%, #f5f9f8 100%);
+      border: 2px solid #c7e2e0;
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .home-greeting {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin: 0 0 18px;
+      color: var(--primary-dark);
+    }
+    .home-subgrid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    .menu-tile {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 14px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--text);
+      box-shadow: var(--shadow);
+    }
+    .menu-tile .icon {
+      font-size: 1.9rem;
+    }
+    .menu-tile .lock-tag {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      font-weight: 500;
+    }
+
+    /* Wizard / Steps */
+    .progress-wrap {
+      margin-bottom: 18px;
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.92rem;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+    .progress-bar {
+      height: 10px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .step-question {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin: 0 0 6px;
+      color: var(--primary-dark);
+    }
+    .step-hint {
+      font-size: 0.96rem;
+      color: var(--text-sub);
+      margin: 0 0 20px;
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 12px;
+    }
+    .choice-btn {
+      background: var(--surface);
+      border: 2.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 18px 12px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 98px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      transition: all 0.12s ease;
+    }
+    .choice-btn .emoji {
+      font-size: 2rem;
+      line-height: 1;
+    }
+    .choice-btn.selected {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      box-shadow: 0 0 0 3px rgba(74, 143, 140, 0.18);
+    }
+
+    /* Intensity Scale 1-5 */
+    .scale-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+    .scale-btn {
+      background: var(--surface);
+      border: 2.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 18px 6px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+    }
+    .scale-btn .num {
+      font-size: 1.8rem;
+      line-height: 1;
+    }
+    .scale-btn .label {
+      font-size: 0.82rem;
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+    .scale-btn.selected {
+      background: var(--accent-light);
+      border-color: var(--accent);
+      color: #8f4e16;
+      box-shadow: 0 0 0 3px rgba(232, 155, 90, 0.22);
+    }
+
+    .prev-try-box {
+      background: var(--accent-light);
+      border: 2px solid #f2cba5;
+      border-radius: var(--radius-sm);
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #844510;
+    }
+
+    .field-group {
+      margin-bottom: 16px;
+    }
+    .field-label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 1rem;
+    }
+    .input, .textarea {
+      width: 100%;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      font-size: 1.05rem;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+    .input:focus, .textarea:focus {
+      border-color: var(--primary);
+    }
+    .textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .step-nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 24px;
+    }
+    .step-nav .btn {
+      flex: 1;
+    }
+
+    /* Adult Section Banner */
+    .adult-badge {
+      display: inline-block;
+      background: #e9e4f5;
+      color: #4f3d7a;
+      font-size: 0.85rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    /* History List */
+    .record-item {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    .record-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .record-date {
+      font-weight: 800;
+      color: var(--primary-dark);
+      font-size: 0.98rem;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 0.82rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--text-sub);
+      font-weight: 700;
+    }
+    .tag.unsynced {
+      background: var(--accent-light);
+      color: #8f4e16;
+    }
+    .record-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      font-size: 0.95rem;
+    }
+    .record-row strong {
+      color: var(--text-sub);
+      margin-right: 6px;
+    }
+    .record-adult-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #f6f4fa;
+      border-left: 4px solid #8a77b8;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    /* Report & Charts */
+    .period-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .period-btn {
+      padding: 12px 8px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      background: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .period-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .stat-box {
+      background: var(--surface-soft);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      text-align: center;
+    }
+    .stat-val {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+    .stat-lbl {
+      font-size: 0.84rem;
+      color: var(--text-sub);
+      font-weight: 700;
+    }
+
+    .chart-block {
+      margin-bottom: 22px;
+    }
+    .chart-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin: 0 0 10px;
+    }
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 0.92rem;
+    }
+    .bar-label {
+      width: 140px;
+      flex-shrink: 0;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bar-track {
+      flex: 1;
+      height: 22px;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      min-width: 6px;
+    }
+    .bar-fill.accent {
+      background: var(--accent);
+    }
+    .bar-count {
+      width: 44px;
+      text-align: right;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+
+    .md-preview {
+      width: 100%;
+      min-height: 260px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      background: #faf9f6;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      color: var(--text);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 38, 37, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 24px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 12px 36px rgba(0,0,0,0.2);
+    }
+    .modal-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin: 0 0 10px;
+    }
+
+    /* PIN Pad */
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin: 16px 0 20px;
+    }
+    .pin-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid var(--primary);
+      background: transparent;
+    }
+    .pin-dot.filled {
+      background: var(--primary);
+    }
+    .pin-pad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .pin-key {
+      height: 58px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 1.35rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .pin-key:active {
+      background: var(--primary-light);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #2f3635;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 2000;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .text-link {
+      background: none;
+      border: none;
+      color: var(--primary-dark);
+      text-decoration: underline;
+      font-size: 0.92rem;
+      cursor: pointer;
+      padding: 6px;
+    }
+    .error-text {
+      color: var(--danger);
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin: 6px 0;
+    }
+
+    @media (max-width: 600px) {
+      .scale-row { gap: 6px; }
+      .scale-btn { padding: 12px 4px; }
+      .scale-btn .num { font-size: 1.4rem; }
+      .bar-label { width: 105px; }
+      .stat-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- 共通トップバー -->
+    <header class="top-bar">
+      <h1 class="app-title">🫧 ことばボード</h1>
+      <button id="syncStatusBtn" class="sync-pill" onclick="syncWithGas(true)">
+        <span id="syncStatusText">ローカルほぞん</span>
+      </button>
+    </header>
+
+    <!-- 1. ログイン画面 -->
+    <section id="screen-login" class="screen active">
+      <div class="card">
+        <h2 class="section-title">だれの ボードを ひらく？</h2>
+        <p class="section-desc">じぶんの なまえを おしてね。はじめての ときは「あたらしく とうろく」をおしてね。</p>
+        <div id="childList" class="child-grid"></div>
+      </div>
+
+      <div style="text-align: center; margin-top: 8px;">
+        <button class="btn btn-soft btn-sm" onclick="requestAdultAccess('settings')">
+          ⚙️ おとなの せってい（スプレッドシートれんけい）
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. ホーム画面 -->
+    <section id="screen-home" class="screen">
+      <div class="home-hero">
+        <div id="homeGreeting" class="home-greeting">こんにちは！</div>
+        <button class="btn btn-primary btn-lg btn-block" onclick="startWizard()">
+          ✏️ きろくを はじめる
+        </button>
+      </div>
+
+      <div class="home-subgrid">
+        <button class="menu-tile" onclick="openHistory()">
+          <span class="icon">📖</span>
+          <span>これまでの きろく</span>
+          <span id="homeRecordCount" class="lock-tag">0けん</span>
+        </button>
+        <button class="menu-tile" onclick="requestAdultAccess('report')">
+          <span class="icon">📊</span>
+          <span>レポート・AIしりょう</span>
+          <span id="reportLockLabel" class="lock-tag">おとな用</span>
+        </button>
+        <button class="menu-tile" onclick="requestAdultAccess('settings')">
+          <span class="icon">⚙️</span>
+          <span>せってい</span>
+          <span id="settingsLockLabel" class="lock-tag">おとな用</span>
+        </button>
+        <button class="menu-tile" onclick="switchChild()">
+          <span class="icon">🔄</span>
+          <span>ひとを かえる</span>
+          <span class="lock-tag">ログインがめんへ</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. 記録フロー画面（8ステップ） -->
+    <section id="screen-wizard" class="screen">
+      <div class="card">
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="stepCounter">1 / 8</span>
+            <button class="text-link" onclick="cancelWizard()">やめる</button>
+          </div>
+          <div class="progress-bar">
+            <div id="progressFill" class="progress-fill" style="width: 12%;"></div>
+          </div>
+        </div>
+
+        <div id="stepBody"></div>
+
+        <div class="step-nav">
+          <button id="btnPrev" class="btn btn-soft" onclick="prevStep()">← もどる</button>
+          <button id="btnNext" class="btn btn-primary" onclick="nextStep()">つぎへ →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 記録完了画面 -->
+    <section id="screen-done" class="screen">
+      <div class="card" style="text-align: center; padding: 36px 24px;">
+        <div style="font-size: 3.5rem; margin-bottom: 10px;">🌟</div>
+        <h2 class="section-title">きろく できたよ！</h2>
+        <p class="section-desc" id="doneSubText">つたえてくれて ありがとう。iPadに ほぞん したよ。</p>
+        <button class="btn btn-primary btn-lg btn-block" onclick="showScreen('home')">
+          ホームへ もどる
+        </button>
+      </div>
+    </section>
+
+    <!-- 5. これまでの記録画面 -->
+    <section id="screen-history" class="screen">
+      <div class="card">
+        <div class="top-bar" style="margin-bottom: 14px;">
+          <h2 class="section-title" style="margin: 0;">📖 これまでの きろく</h2>
+          <button class="btn btn-soft btn-sm" onclick="showScreen('home')">← もどる</button>
+        </div>
+        <div id="historyList"></div>
+      </div>
+    </section>
+
+    <!-- 6. レポート画面 -->
+    <section id="screen-report" class="screen">
+      <div class="card">
+        <div class="top-bar" style="margin-bottom: 14px;">
+          <h2 class="section-title" style="margin: 0;">📊 ふりかえりレポート</h2>
+          <button class="btn btn-soft btn-sm" onclick="showScreen('home')">← もどる</button>
+        </div>
+
+        <div class="period-tabs">
+          <button class="period-btn active" data-days="7" onclick="setReportPeriod(7)">7日</button>
+          <button class="period-btn" data-days="30" onclick="setReportPeriod(30)">30日</button>
+          <button class="period-btn" data-days="90" onclick="setReportPeriod(90)">90日</button>
+          <button class="period-btn" data-days="all" onclick="setReportPeriod('all')">すべて</button>
+        </div>
+
+        <div id="reportStats" class="stat-row"></div>
+        <div id="reportCharts"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="section-title">🎨 AIにわたす ふりかえりテキスト（子ども用イラスト指示つき）</h3>
+        <p class="section-desc">
+          このまま画像生成AIやチャットAIに貼り付けると、子どもと一緒に見て納得できる「イラスト付きふりかえりシート」を作る指示まで含まれています。
+        </p>
+        <div style="display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">
+          <button class="btn btn-primary" onclick="copyReportMarkdown()">📋 テキストをコピー</button>
+          <button class="btn btn-soft" onclick="downloadReportMarkdown()">💾 .md ファイルで保存</button>
+        </div>
+        <textarea id="reportMarkdown" class="md-preview" readonly></textarea>
+      </div>
+    </section>
+
+    <!-- 7. 設定画面 -->
+    <section id="screen-settings" class="screen">
+      <div class="card">
+        <div class="top-bar" style="margin-bottom: 14px;">
+          <h2 class="section-title" style="margin: 0;">⚙️ おとなの せってい</h2>
+          <button class="btn btn-soft btn-sm" onclick="exitSettings()">← もどる</button>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="inputGasUrl">GAS ウェブアプリ URL（.../exec）</label>
+          <input id="inputGasUrl" class="input" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="inputApiKey">合言葉（API_KEY）</label>
+          <input id="inputApiKey" class="input" type="password" placeholder="GASのスクリプトプロパティに設定した合言葉" />
+          <div style="font-size: 0.85rem; color: var(--text-sub); margin-top: 4px;">
+            ※ URL と合言葉はこの iPad の中だけに保存されます。空のままでも iPad 内だけで使えます。
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="inputPin">おとな用の番号（4けた・空なら番号なし）</label>
+          <input id="inputPin" class="input" type="tel" maxlength="4" inputmode="numeric" placeholder="例：1234（空欄でロック解除）" />
+        </div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px;">
+          <button class="btn btn-primary" onclick="saveSettings()">💾 せっていを ほぞん</button>
+          <button class="btn btn-soft" onclick="testConnection()">🔌 せつぞくテスト＆どうき</button>
+        </div>
+        <div id="settingsMessage" style="margin-top: 12px; font-weight: 700;"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 子ども新規登録モーダル -->
+  <div id="modalAddChild" class="modal-backdrop">
+    <div class="modal">
+      <h3 class="modal-title">＋ あたらしく とうろく</h3>
+      <p class="section-desc" style="margin-bottom: 12px;">なまえを いれてね（5けたのIDは じどうで きまります）。</p>
+      <div class="field-group">
+        <input id="newChildName" class="input" type="text" placeholder="なまえ（例：はると）" maxlength="20" />
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <button class="btn btn-soft" style="flex: 1;" onclick="closeModal('modalAddChild')">キャンセル</button>
+        <button class="btn btn-primary" style="flex: 1;" onclick="registerChild()">とうろく</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- おとな用PIN認証モーダル -->
+  <div id="modalPin" class="modal-backdrop">
+    <div class="modal">
+      <h3 class="modal-title" style="text-align: center;">🔒 おとな用の番号</h3>
+      <p class="section-desc" style="text-align: center; margin-bottom: 4px;">4けたの番号を入れてください</p>
+      <div id="pinDots" class="pin-dots">
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+      </div>
+      <div id="pinError" class="error-text" style="text-align: center; min-height: 22px;"></div>
+      <div class="pin-pad">
+        <button class="pin-key" onclick="pressPin('1')">1</button>
+        <button class="pin-key" onclick="pressPin('2')">2</button>
+        <button class="pin-key" onclick="pressPin('3')">3</button>
+        <button class="pin-key" onclick="pressPin('4')">4</button>
+        <button class="pin-key" onclick="pressPin('5')">5</button>
+        <button class="pin-key" onclick="pressPin('6')">6</button>
+        <button class="pin-key" onclick="pressPin('7')">7</button>
+        <button class="pin-key" onclick="pressPin('8')">8</button>
+        <button class="pin-key" onclick="pressPin('9')">9</button>
+        <button class="pin-key" onclick="closeModal('modalPin')" style="font-size: 0.95rem;">やめる</button>
+        <button class="pin-key" onclick="pressPin('0')">0</button>
+        <button class="pin-key" onclick="backspacePin()">⌫</button>
+      </div>
+      <div style="text-align: center; margin-top: 14px;">
+        <button class="text-link" onclick="openForgotPin()">番号を忘れたとき</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PINリセットモーダル -->
+  <div id="modalForgotPin" class="modal-backdrop">
+    <div class="modal">
+      <h3 class="modal-title">おとな用の番号を消す</h3>
+      <div id="forgotPinBody"></div>
+      <div id="forgotPinError" class="error-text"></div>
+      <div style="display: flex; gap: 10px; margin-top: 14px;">
+        <button class="btn btn-soft" style="flex: 1;" onclick="closeModal('modalForgotPin')">もどる</button>
+        <button class="btn btn-danger" style="flex: 1;" onclick="confirmResetPin()">番号を消す</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /* ============================
+       定数・選択肢定義
+       ============================ */
+    const STORAGE_KEYS = {
+      CHILDREN: 'kotobaboard_children_v1',
+      RECORDS: 'kotobaboard_records_v1',
+      SETTINGS: 'kotobaboard_settings_v1',
+      CURRENT_CHILD: 'kotobaboard_current_child_v1'
+    };
+
+    const NOT_SELECTED = 'えらばなかった';
+
+    const SCENE_OPTIONS = [
+      { label: 'あさ・いえ', emoji: '🌅' },
+      { label: 'がっこう・えん', emoji: '🏫' },
+      { label: 'おともだち', emoji: '🧒' },
+      { label: 'べんきょう・しゅくだい', emoji: '✏️' },
+      { label: 'おでかけ・ひとごみ', emoji: '🚶' },
+      { label: 'よる・ねるまえ', emoji: '🌙' },
+      { label: 'かぞくとの やりとり', emoji: '🏠' },
+      { label: 'そのほか', emoji: '💭' }
+    ];
+
+    const PREV_TRY_OPTIONS = [
+      { label: 'すごく よかった', emoji: '😊' },
+      { label: 'ちょっと よかった', emoji: '🙂' },
+      { label: 'かわらなかった', emoji: '😐' },
+      { label: 'むずかしかった', emoji: '😣' },
+      { label: 'まだ ためせてない', emoji: '⏳' }
+    ];
+
+    const WANT_NOW_OPTIONS = [
+      { label: 'ひとりに なりたい', emoji: '🚪' },
+      { label: 'だまって そばにいて', emoji: '🤝' },
+      { label: 'ぎゅっと してほしい', emoji: '🫂' },
+      { label: 'みずをのむ・やすむ', emoji: '🥤' },
+      { label: 'はなしを きいて', emoji: '👂' },
+      { label: 'なにも したくない', emoji: '☁️' },
+      { label: 'べつの へやに いく', emoji: '🛋️' },
+      { label: 'わからない', emoji: '❓' }
+    ];
+
+    const BODY_OPTIONS = [
+      { label: 'むねが どきどき', emoji: '💓' },
+      { label: 'のどが つまる', emoji: '😶' },
+      { label: 'あたまが いたい・おもい', emoji: '🤕' },
+      { label: 'おなかが いたい', emoji: '😣' },
+      { label: 'あつい・あせが でる', emoji: '🥵' },
+      { label: 'さむい・ふるえる', emoji: '🥶' },
+      { label: 'からだに ちからが はいる', emoji: '💪' },
+      { label: 'だるい・つかれた', emoji: '🔋' },
+      { label: 'なみだが でそう', emoji: '😢' },
+      { label: 'とくに ない・わからない', emoji: '🫧' }
+    ];
+
+    const INTENSITY_OPTIONS = [
+      { val: '1', label: 'ちょっと' },
+      { val: '2', label: 'すこし' },
+      { val: '3', label: 'ふつう' },
+      { val: '4', label: 'つらい' },
+      { val: '5', label: 'とてもつらい' }
+    ];
+
+    const NEXT_TRY_OPTIONS = [
+      { label: '5ふん やすむ', emoji: '⏱️' },
+      { label: 'しんこきゅう する', emoji: '🌬️' },
+      { label: 'みずを のむ', emoji: '💧' },
+      { label: 'しずかな ばしょへ いく', emoji: '🌿' },
+      { label: 'ゆびさし・メモで つたえる', emoji: '👆' },
+      { label: 'おとなに あいずを だす', emoji: '✋' }
+    ];
+
+    /* ============================
+       アプリ状態
+       ============================ */
+    let state = {
+      children: [],
+      records: [],
+      settings: { gasUrl: '', apiKey: '', pin: '' },
+      currentChildId: null,
+      reportPeriod: 7,
+      wizardSteps: [],
+      wizardIndex: 0,
+      draft: {},
+      pinBuffer: '',
+      pinTargetScreen: null,
+      isSyncing: false
+    };
+
+    /* ============================
+       初期化・ローカルストレージ
+       ============================ */
+    function loadState() {
+      try {
+        state.children = JSON.parse(localStorage.getItem(STORAGE_KEYS.CHILDREN) || '[]');
+        state.records = JSON.parse(localStorage.getItem(STORAGE_KEYS.RECORDS) || '[]');
+        state.settings = Object.assign(
+          { gasUrl: '', apiKey: '', pin: '' },
+          JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || '{}')
+        );
+        state.currentChildId = localStorage.getItem(STORAGE_KEYS.CURRENT_CHILD) || null;
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function saveLocal() {
+      localStorage.setItem(STORAGE_KEYS.CHILDREN, JSON.stringify(state.children));
+      localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(state.records));
+      localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
+      if (state.currentChildId) {
+        localStorage.setItem(STORAGE_KEYS.CURRENT_CHILD, state.currentChildId);
+      } else {
+        localStorage.removeItem(STORAGE_KEYS.CURRENT_CHILD);
+      }
+      updateSyncBadge();
+    }
+
+    function getCurrentChild() {
+      return state.children.find(c => c.childId === state.currentChildId) || null;
+    }
+
+    function getCurrentChildRecords() {
+      if (!state.currentChildId) return [];
+      return state.records
+        .filter(r => r.childId === state.currentChildId)
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    }
+
+    function isGasConfigured() {
+      return Boolean(state.settings.gasUrl && state.settings.apiKey);
+    }
+
+    /* ============================
+       画面遷移
+       ============================ */
+    function showScreen(name) {
+      document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById('screen-' + name);
+      if (target) target.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (name === 'login') renderLogin();
+      if (name === 'home') renderHome();
+      if (name === 'history') renderHistory();
+      if (name === 'report') renderReport();
+      if (name === 'settings') renderSettings();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatDateTime(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return iso;
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      const h = String(d.getHours()).padStart(2, '0');
+      const min = String(d.getMinutes()).padStart(2, '0');
+      return `${y}/${m}/${day} ${h}:${min}`;
+    }
+
+    /* ============================
+       ログイン＆子ども登録
+       ============================ */
+    function renderLogin() {
+      const listEl = document.getElementById('childList');
+      let html = '';
+
+      state.children.forEach(c => {
+        html += `
+          <button class="child-card-btn" onclick="selectChild('${escapeHtml(c.childId)}')">
+            <div class="child-avatar">🙂</div>
+            <div class="child-name">${escapeHtml(c.name)}</div>
+            <div class="child-id-sub">ID: ${escapeHtml(c.childId)}</div>
+          </button>
+        `;
+      });
+
+      html += `
+        <button class="child-card-btn child-add-btn" onclick="openAddChildModal()">
+          <div class="child-avatar" style="background:#e5f2f1;">＋</div>
+          <div class="child-name" style="font-size:1.1rem;">あたらしく とうろく</div>
+          <div class="child-id-sub">なまえだけで OK</div>
+        </button>
+      `;
+
+      listEl.innerHTML = html;
+    }
+
+    function openAddChildModal() {
+      document.getElementById('newChildName').value = '';
+      openModal('modalAddChild');
+      setTimeout(() => document.getElementById('newChildName').focus(), 100);
+    }
+
+    function generateFiveDigitId() {
+      const existing = new Set(state.children.map(c => c.childId));
+      let id = '';
+      do {
+        id = String(Math.floor(10000 + Math.random() * 90000));
+      } while (existing.has(id));
+      return id;
+    }
+
+    function registerChild() {
+      const name = document.getElementById('newChildName').value.trim();
+      if (!name) {
+        showToast('なまえを いれてね');
+        return;
+      }
+
+      const newChild = {
+        childId: generateFiveDigitId(),
+        name: name,
+        createdAt: new Date().toISOString(),
+        _unsynced: true
+      };
+
+      state.children.push(newChild);
+      state.currentChildId = newChild.childId;
+      saveLocal();
+      closeModal('modalAddChild');
+      showToast(`${name} を とうろく したよ！`);
+      showScreen('home');
+      syncWithGas(false);
+    }
+
+    function selectChild(childId) {
+      state.currentChildId = childId;
+      saveLocal();
+      showScreen('home');
+    }
+
+    function switchChild() {
+      state.currentChildId = null;
+      saveLocal();
+      showScreen('login');
+    }
+
+    /* ============================
+       ホーム画面
+       ============================ */
+    function renderHome() {
+      const child = getCurrentChild();
+      if (!child) {
+        showScreen('login');
+        return;
+      }
+      document.getElementById('homeGreeting').textContent = `${child.name} の ことばボード`;
+      const count = getCurrentChildRecords().length;
+      document.getElementById('homeRecordCount').textContent = `${count}けん`;
+
+      const lockText = state.settings.pin ? '🔒 おとな用（番号あり）' : 'おとな用';
+      document.getElementById('reportLockLabel').textContent = lockText;
+      document.getElementById('settingsLockLabel').textContent = lockText;
+    }
+
+    /* ============================
+       記録ウィザード（8ステップ）
+       ============================ */
+    function startWizard() {
+      const child = getCurrentChild();
+      if (!child) return;
+
+      const records = getCurrentChildRecords();
+      const lastRecord = records.length > 0 ? records[0] : null;
+      const prevNextTry =
+        lastRecord && lastRecord.nextTry && lastRecord.nextTry !== NOT_SELECTED
+          ? lastRecord.nextTry
+          : '';
+
+      state.draft = {
+        scene: '',
+        prevTryText: prevNextTry,
+        prevTryResult: '',
+        wantNow: '',
+        bodyFeelings: [],
+        intensity: '',
+        childWords: '',
+        nextTryChoice: '',
+        nextTryCustom: '',
+        waitTime: '',
+        resumeTrigger: '',
+        parentMemo: ''
+      };
+
+      state.wizardSteps = [
+        'scene',
+        ...(prevNextTry ? ['prevTry'] : []),
+        'wantNow',
+        'bodyFeelings',
+        'intensity',
+        'childWords',
+        'nextTry',
+        'adultMemo'
+      ];
+      state.wizardIndex = 0;
+
+      showScreen('wizard');
+      renderWizardStep();
+    }
+
+    function renderWizardStep() {
+      const stepKey = state.wizardSteps[state.wizardIndex];
+      const total = state.wizardSteps.length;
+      const num = state.wizardIndex + 1;
+
+      document.getElementById('stepCounter').textContent = `${num} / ${total}`;
+      document.getElementById('progressFill').style.width = `${Math.round((num / total) * 100)}%`;
+      document.getElementById('btnPrev').style.visibility = state.wizardIndex === 0 ? 'hidden' : 'visible';
+      document.getElementById('btnNext').textContent =
+        state.wizardIndex === total - 1 ? 'ほぞん する ✓' : 'つぎへ →';
+
+      const body = document.getElementById('stepBody');
+
+      if (stepKey === 'scene') {
+        body.innerHTML = `
+          <h2 class="step-question">いつの こと？</h2>
+          <p class="step-hint">えらばずに「つぎへ」でも すすめるよ。</p>
+          <div class="choice-grid">
+            ${SCENE_OPTIONS.map(opt => `
+              <button class="choice-btn ${state.draft.scene === opt.label ? 'selected' : ''}"
+                onclick="toggleSingle('scene', '${escapeHtml(opt.label)}')">
+                <span class="emoji">${opt.emoji}</span>
+                <span>${escapeHtml(opt.label)}</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+      } else if (stepKey === 'prevTry') {
+        body.innerHTML = `
+          <h2 class="step-question">まえに ためした こと、どうだった？</h2>
+          <div class="prev-try-box">まえの さくせん：「${escapeHtml(state.draft.prevTryText)}」</div>
+          <div class="choice-grid">
+            ${PREV_TRY_OPTIONS.map(opt => `
+              <button class="choice-btn ${state.draft.prevTryResult === opt.label ? 'selected' : ''}"
+                onclick="toggleSingle('prevTryResult', '${escapeHtml(opt.label)}')">
+                <span class="emoji">${opt.emoji}</span>
+                <span>${escapeHtml(opt.label)}</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+      } else if (stepKey === 'wantNow') {
+        body.innerHTML = `
+          <h2 class="step-question">いま どうしたい？</h2>
+          <p class="step-hint">いちばん ちかい ものを えらんでね。</p>
+          <div class="choice-grid">
+            ${WANT_NOW_OPTIONS.map(opt => `
+              <button class="choice-btn ${state.draft.wantNow === opt.label ? 'selected' : ''}"
+                onclick="toggleSingle('wantNow', '${escapeHtml(opt.label)}')">
+                <span class="emoji">${opt.emoji}</span>
+                <span>${escapeHtml(opt.label)}</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+      } else if (stepKey === 'bodyFeelings') {
+        body.innerHTML = `
+          <h2 class="step-question">からだは どんな かんじ？</h2>
+          <p class="step-hint">いくつでも えらべるよ。</p>
+          <div class="choice-grid">
+            ${BODY_OPTIONS.map(opt => `
+              <button class="choice-btn ${state.draft.bodyFeelings.includes(opt.label) ? 'selected' : ''}"
+                onclick="toggleMulti('bodyFeelings', '${escapeHtml(opt.label)}')">
+                <span class="emoji">${opt.emoji}</span>
+                <span>${escapeHtml(opt.label)}</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+      } else if (stepKey === 'intensity') {
+        body.innerHTML = `
+          <h2 class="step-question">どのくらい？</h2>
+          <p class="step-hint">1（ちょっと）〜 5（とてもつらい）で えらんでね。</p>
+          <div class="scale-row">
+            ${INTENSITY_OPTIONS.map(opt => `
+              <button class="scale-btn ${state.draft.intensity === opt.val ? 'selected' : ''}"
+                onclick="toggleSingle('intensity', '${opt.val}')">
+                <span class="num">${opt.val}</span>
+                <span class="label">${opt.label}</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+      } else if (stepKey === 'childWords') {
+        body.innerHTML = `
+          <h2 class="step-question">おはなし できること ある？</h2>
+          <p class="step-hint">本人のことばを 言いかえずに そのまま 書いてね（空でもOK）。</p>
+          <textarea id="inputChildWords" class="textarea" placeholder="例：うるさくて むりだった、なんか いやだった"
+            oninput="state.draft.childWords = this.value">${escapeHtml(state.draft.childWords)}</textarea>
+        `;
+      } else if (stepKey === 'nextTry') {
+        body.innerHTML = `
+          <h2 class="step-question">つぎは どうしたら いい？</h2>
+          <p class="step-hint">えらぶか、じぶんで 書いてね（つぎの ときに「どうだった？」と 聞けるよ）。</p>
+          <div class="choice-grid" style="margin-bottom: 16px;">
+            ${NEXT_TRY_OPTIONS.map(opt => `
+              <button class="choice-btn ${state.draft.nextTryChoice === opt.label ? 'selected' : ''}"
+                onclick="toggleSingle('nextTryChoice', '${escapeHtml(opt.label)}')">
+                <span class="emoji">${opt.emoji}</span>
+                <span>${escapeHtml(opt.label)}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="inputNextTryCustom">じぶんで かく（あるときだけ）</label>
+            <input id="inputNextTryCustom" class="input" type="text" placeholder="例：イヤーマフをつける"
+              value="${escapeHtml(state.draft.nextTryCustom)}"
+              oninput="state.draft.nextTryCustom = this.value" />
+          </div>
+        `;
+      } else if (stepKey === 'adultMemo') {
+        body.innerHTML = `
+          <span class="adult-badge">おとなの きろく</span>
+          <h2 class="step-question">おとなの メモ</h2>
+          <p class="step-hint">空のままでも保存できます。あとから振り返るときに役立ちます。</p>
+          <div class="field-group">
+            <label class="field-label" for="inputWaitTime">待った時間</label>
+            <input id="inputWaitTime" class="input" type="text" placeholder="例：15分、落ち着くまで10分ほど"
+              value="${escapeHtml(state.draft.waitTime)}"
+              oninput="state.draft.waitTime = this.value" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="inputResumeTrigger">話を再開できたきっかけ</label>
+            <input id="inputResumeTrigger" class="input" type="text" placeholder="例：お茶を飲んだあと、好きな絵を描き始めてから"
+              value="${escapeHtml(state.draft.resumeTrigger)}"
+              oninput="state.draft.resumeTrigger = this.value" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="inputParentMemo">親のメモ</label>
+            <textarea id="inputParentMemo" class="textarea" placeholder="前後の状況や気づいたことなど"
+              oninput="state.draft.parentMemo = this.value">${escapeHtml(state.draft.parentMemo)}</textarea>
+          </div>
+        `;
+      }
+    }
+
+    function toggleSingle(field, value) {
+      state.draft[field] = state.draft[field] === value ? '' : value;
+      renderWizardStep();
+    }
+
+    function toggleMulti(field, value) {
+      const arr = state.draft[field];
+      const idx = arr.indexOf(value);
+      if (idx >= 0) arr.splice(idx, 1);
+      else arr.push(value);
+      renderWizardStep();
+    }
+
+    function prevStep() {
+      if (state.wizardIndex > 0) {
+        state.wizardIndex--;
+        renderWizardStep();
+      }
+    }
+
+    function nextStep() {
+      if (state.wizardIndex < state.wizardSteps.length - 1) {
+        state.wizardIndex++;
+        renderWizardStep();
+      } else {
+        finishWizard();
+      }
+    }
+
+    function cancelWizard() {
+      if (confirm('いまの きろくを やめて ホームへ もどる？')) {
+        showScreen('home');
+      }
+    }
+
+    function finishWizard() {
+      const d = state.draft;
+      const nextTryCombined = [d.nextTryChoice, d.nextTryCustom.trim()]
+        .filter(Boolean)
+        .join(' / ');
+
+      const record = {
+        recordId: 'rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        childId: state.currentChildId,
+        createdAt: new Date().toISOString(),
+        scene: d.scene || NOT_SELECTED,
+        prevTryText: d.prevTryText || '',
+        prevTryResult: d.prevTryText ? (d.prevTryResult || NOT_SELECTED) : '',
+        wantNow: d.wantNow || NOT_SELECTED,
+        bodyFeelings: d.bodyFeelings.length > 0 ? d.bodyFeelings.join(' / ') : NOT_SELECTED,
+        intensity: d.intensity || NOT_SELECTED,
+        childWords: d.childWords.trim() || NOT_SELECTED,
+        nextTry: nextTryCombined || NOT_SELECTED,
+        waitTime: d.waitTime.trim() || NOT_SELECTED,
+        resumeTrigger: d.resumeTrigger.trim() || NOT_SELECTED,
+        parentMemo: d.parentMemo.trim() || NOT_SELECTED,
+        _unsynced: true
+      };
+
+      state.records.push(record);
+      saveLocal();
+
+      document.getElementById('doneSubText').textContent = isGasConfigured()
+        ? 'つたえてくれて ありがとう。iPadに ほぞんして、スプレッドシートにも おくっているよ。'
+        : 'つたえてくれて ありがとう。この iPad に ほぞん したよ。';
+
+      showScreen('done');
+      syncWithGas(false);
+    }
+
+    /* ============================
+       これまでの記録画面
+       ============================ */
+    function openHistory() {
+      showScreen('history');
+    }
+
+    function renderHistory() {
+      const records = getCurrentChildRecords();
+      const container = document.getElementById('historyList');
+
+      if (records.length === 0) {
+        container.innerHTML = '<p class="section-desc">まだ きろくが ありません。</p>';
+        return;
+      }
+
+      container.innerHTML = records.map(r => `
+        <div class="record-item">
+          <div class="record-head">
+            <span class="record-date">${escapeHtml(formatDateTime(r.createdAt))}</span>
+            <div style="display:flex; gap:6px;">
+              ${r.intensity && r.intensity !== NOT_SELECTED ? `<span class="tag">つらさ ${escapeHtml(r.intensity)}/5</span>` : ''}
+              ${r._unsynced ? `<span class="tag unsynced">未送信</span>` : ''}
+            </div>
+          </div>
+          <div class="record-grid">
+            <div class="record-row"><strong>いつのこと:</strong>${escapeHtml(r.scene)}</div>
+            ${r.prevTryText ? `<div class="record-row"><strong>まえの作戦「${escapeHtml(r.prevTryText)}」:</strong>${escapeHtml(r.prevTryResult)}</div>` : ''}
+            <div class="record-row"><strong>いまどうしたい:</strong>${escapeHtml(r.wantNow)}</div>
+            <div class="record-row"><strong>からだ:</strong>${escapeHtml(r.bodyFeelings)}</div>
+            <div class="record-row"><strong>本人のことば:</strong>${escapeHtml(r.childWords)}</div>
+            <div class="record-row"><strong>つぎの作戦:</strong>${escapeHtml(r.nextTry)}</div>
+          </div>
+          <div class="record-adult-box">
+            <div><strong>待った時間:</strong> ${escapeHtml(r.waitTime)}</div>
+            <div><strong>再開のきっかけ:</strong> ${escapeHtml(r.resumeTrigger)}</div>
+            <div><strong>親のメモ:</strong> ${escapeHtml(r.parentMemo)}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* ============================
+       レポート＆グラフ＆AIプロンプト生成
+       ============================ */
+    function setReportPeriod(period) {
+      state.reportPeriod = period;
+      document.querySelectorAll('.period-btn').forEach(btn => {
+        btn.classList.toggle('active', String(btn.dataset.days) === String(period));
+      });
+      renderReport();
+    }
+
+    function getFilteredReportRecords() {
+      const all = getCurrentChildRecords();
+      if (state.reportPeriod === 'all') return all;
+      const days = Number(state.reportPeriod);
+      const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
+      return all.filter(r => new Date(r.createdAt).getTime() >= cutoff);
+    }
+
+    function countFreq(records, field, splitMulti) {
+      const map = {};
+      records.forEach(r => {
+        const raw = r[field];
+        if (!raw || raw === NOT_SELECTED) return;
+        const parts = splitMulti ? String(raw).split(' / ') : [String(raw)];
+        parts.forEach(p => {
+          const key = p.trim();
+          if (!key || key === NOT_SELECTED) return;
+          map[key] = (map[key] || 0) + 1;
+        });
+      });
+      return Object.entries(map).sort((a, b) => b[1] - a[1]);
+    }
+
+    function renderBarChart(title, entries, accentClass) {
+      if (entries.length === 0) {
+        return `<div class="chart-block"><div class="chart-title">${escapeHtml(title)}</div><div class="section-desc">データがありません</div></div>`;
+      }
+      const max = entries[0][1] || 1;
+      return `
+        <div class="chart-block">
+          <div class="chart-title">${escapeHtml(title)}</div>
+          ${entries.slice(0, 6).map(([label, cnt]) => `
+            <div class="bar-row">
+              <div class="bar-label" title="${escapeHtml(label)}">${escapeHtml(label)}</div>
+              <div class="bar-track">
+                <div class="bar-fill ${accentClass ? 'accent' : ''}" style="width: ${Math.round((cnt / max) * 100)}%;"></div>
+              </div>
+              <div class="bar-count">${cnt}回</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderReport() {
+      const child = getCurrentChild();
+      if (!child) return;
+
+      const records = getFilteredReportRecords();
+      const intensities = records
+        .map(r => Number(r.intensity))
+        .filter(n => !isNaN(n) && n >= 1 && n <= 5);
+      const avgIntensity = intensities.length
+        ? (intensities.reduce((a, b) => a + b, 0) / intensities.length).toFixed(1)
+        : '-';
+
+      const sceneCounts = countFreq(records, 'scene', false);
+      const bodyCounts = countFreq(records, 'bodyFeelings', true);
+      const wantCounts = countFreq(records, 'wantNow', false);
+      const nextTryCounts = countFreq(records, 'nextTry', true);
+
+      document.getElementById('reportStats').innerHTML = `
+        <div class="stat-box">
+          <div class="stat-val">${records.length}回</div>
+          <div class="stat-lbl">きろくの回数</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">${avgIntensity}</div>
+          <div class="stat-lbl">つらさ平均（1〜5）</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">${sceneCounts[0] ? escapeHtml(sceneCounts[0][0]) : '-'}</div>
+          <div class="stat-lbl">いちばん多い場面</div>
+        </div>
+      `;
+
+      document.getElementById('reportCharts').innerHTML =
+        renderBarChart('いつのこと（場面）', sceneCounts, false) +
+        renderBarChart('からだのサイン', bodyCounts, true) +
+        renderBarChart('いま どうしたい？', wantCounts, false);
+
+      document.getElementById('reportMarkdown').value = buildReportMarkdown(
+        child,
+        records,
+        { sceneCounts, bodyCounts, wantCounts, nextTryCounts, avgIntensity }
+      );
+    }
+
+    function buildReportMarkdown(child, records, stats) {
+      const periodLabel = state.reportPeriod === 'all' ? 'すべて' : `直近${state.reportPeriod}日間`;
+      const today = formatDateTime(new Date().toISOString()).slice(0, 10);
+
+      const lines = [];
+      lines.push(`# ことばボード ふりかえり記録（${child.name}）`);
+      lines.push(`- 対象期間：${periodLabel}（出力日：${today}）`);
+      lines.push(`- 記録回数：${records.length}回`);
+      lines.push(`- つらさの平均（1〜5）：${stats.avgIntensity}`);
+      lines.push('');
+
+      lines.push('## 1. 集計まとめ（本人の記録）');
+      const formatTop = arr => (arr.length ? arr.map(([k, v]) => `${k}（${v}回）`).join('、') : '記録なし');
+      lines.push(`- よくあった場面：${formatTop(stats.sceneCounts)}`);
+      lines.push(`- よく出たからだのサイン：${formatTop(stats.bodyCounts)}`);
+      lines.push(`- そのときしたかったこと：${formatTop(stats.wantCounts)}`);
+      lines.push(`- じぶんで選んだ「つぎの作戦」：${formatTop(stats.nextTryCounts)}`);
+      lines.push('');
+
+      lines.push('## 2. 記録の一覧（新しい順）');
+      if (records.length === 0) {
+        lines.push('（この期間の記録はまだありません）');
+      } else {
+        records.forEach((r, idx) => {
+          lines.push(`### 記録 ${idx + 1}（${formatDateTime(r.createdAt)}）`);
+          lines.push('**【本人の記録】**');
+          lines.push(`- いつのこと：${r.scene}`);
+          if (r.prevTryText) {
+            lines.push(`- まえに試した「${r.prevTryText}」の結果：${r.prevTryResult}`);
+          }
+          lines.push(`- いま どうしたい：${r.wantNow}`);
+          lines.push(`- からだの感じ：${r.bodyFeelings}`);
+          lines.push(`- どのくらい（1〜5）：${r.intensity}`);
+          lines.push(`- 本人のことば（原文そのまま）：${r.childWords}`);
+          lines.push(`- つぎは どうしたらいい：${r.nextTry}`);
+          lines.push('**【おとなのメモ】**');
+          lines.push(`- 待った時間：${r.waitTime}`);
+          lines.push(`- 話を再開できたきっかけ：${r.resumeTrigger}`);
+          lines.push(`- 親のメモ：${r.parentMemo}`);
+          lines.push('');
+        });
+      }
+
+      // 子どもと一緒に振り返るためのイラスト付きインフォグラフィック出力用プロンプト
+      lines.push('---');
+      lines.push('## 🎨 AIへの指示：子どもといっしょに見る「イラスト付きふりかえりシート」の作成プロンプト');
+      lines.push('');
+      lines.push('上記の記録をもとに、子ども本人と大人がいっしょに見て「じぶんの気持ちやからだのサインがわかって安心できる・つぎの作戦に納得できる」1枚のイラスト付きインフォグラフィック画像（または視覚的な図解資料）を作ってください。');
+      lines.push('');
+      lines.push('### デザインとトーン');
+      lines.push('- **絵本のようなやさしい世界観**：あたたかいクリーム色の背景、パステルカラー（やさしい青緑・オレンジ・きいろ）、角の丸いカードやふきだしを使う。');
+      lines.push('- **わかりやすいイラストをたっぷり入れる**：文章だけのレポートにせず、場面・からだのサイン（どきどき、おなか、のど等）・やりたいこと・つぎの作戦それぞれに、子どもが見てパッと意味がわかる親しみやすい手描き風イラストやアイコンを添える。');
+      lines.push('- **子どもが読みやすい文字**：漢字は少なめ（またはふりがな付き）にし、文字を詰め込みすぎず余白を広くとる。');
+      lines.push('');
+      lines.push('### レイアウト構成（4つのエリアに分ける）');
+      lines.push(`1. **タイトルバナー**：「${child.name} の きもちと からだの ずかん（${periodLabel}）」`);
+      lines.push('2. **【本人の記録エリア（あたたかい青緑〜クリーム色の枠）】**');
+      lines.push('   - 「よくあった ばめん」と「からだの サイン」を、イラスト＋回数バッジで見える化。');
+      lines.push('   - 本人のことばは、言いかえずにそのまま「ふきだし」で載せる。');
+      lines.push('3. **【じぶんで えらんだ さくせんエリア（明るいオレンジ〜きいろの枠）】**');
+      lines.push('   - 「そのとき したかったこと」「まえに ためして どうだったか」「つぎに ためす さくせん」を、ステップカードのようにわかりやすく並べる。');
+      lines.push('4. **【おとなのメモエリア（落ち着いたラベンダー色や点線枠で明確に区別）】**');
+      lines.push('   - コーナー名を「おとなが きづいたこと・メモ」とし、本人の記録エリアとは背景色・枠線・アイコンを変えて一目で区別できるようにする。');
+      lines.push('   - 「待った時間」「話を再開できたきっかけ」「親のメモ」の事実だけを簡潔にまとめる。');
+      lines.push('');
+      lines.push('### ぜったいに守るルール');
+      lines.push('- **本人の記録と親のメモを、見た目（色・枠・配置）で必ず区別すること。**');
+      lines.push('- **レポートに書いていない推測・解釈・診断・アドバイス・お説教は一切加えないこと**（例：「〇〇だから不安だった」「もっとこうすべき」などと勝手に書かない）。');
+      lines.push('- 「えらばなかった」項目は無理に埋めず、記録にある事実だけを大切に扱うこと。');
+
+      return lines.join('\n');
+    }
+
+    async function copyReportMarkdown() {
+      const text = document.getElementById('reportMarkdown').value;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('レポートをコピーしました！');
+      } catch (e) {
+        const ta = document.getElementById('reportMarkdown');
+        ta.select();
+        document.execCommand('copy');
+        showToast('レポートをコピーしました！');
+      }
+    }
+
+    function downloadReportMarkdown() {
+      const child = getCurrentChild();
+      const text = document.getElementById('reportMarkdown').value;
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const filename = `kotobaboard_${child ? child.name : 'report'}_${dateStr}.md`;
+      const blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`${filename} を保存しました`);
+    }
+
+    /* ============================
+       おとな用PINロック
+       ============================ */
+    function requestAdultAccess(targetScreen) {
+      if (!state.settings.pin) {
+        showScreen(targetScreen);
+        return;
+      }
+      state.pinTargetScreen = targetScreen;
+      state.pinBuffer = '';
+      document.getElementById('pinError').textContent = '';
+      updatePinDots();
+      openModal('modalPin');
+    }
+
+    function pressPin(digit) {
+      if (state.pinBuffer.length >= 4) return;
+      state.pinBuffer += digit;
+      updatePinDots();
+
+      if (state.pinBuffer.length === 4) {
+        if (state.pinBuffer === state.settings.pin) {
+          closeModal('modalPin');
+          showScreen(state.pinTargetScreen);
+        } else {
+          document.getElementById('pinError').textContent = '番号がちがいます';
+          setTimeout(() => {
+            state.pinBuffer = '';
+            updatePinDots();
+          }, 350);
+        }
+      }
+    }
+
+    function backspacePin() {
+      state.pinBuffer = state.pinBuffer.slice(0, -1);
+      document.getElementById('pinError').textContent = '';
+      updatePinDots();
+    }
+
+    function updatePinDots() {
+      const dots = document.querySelectorAll('#pinDots .pin-dot');
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle('filled', idx < state.pinBuffer.length);
+      });
+    }
+
+    function openForgotPin() {
+      closeModal('modalPin');
+      document.getElementById('forgotPinError').textContent = '';
+      const body = document.getElementById('forgotPinBody');
+
+      if (isGasConfigured()) {
+        body.innerHTML = `
+          <p class="section-desc">スプレッドシート連携の合言葉（API_KEY）を入れると、おとな用の番号を消せます。</p>
+          <input id="resetPinApiKey" class="input" type="password" placeholder="合言葉（API_KEY）" />
+        `;
+      } else {
+        body.innerHTML = `
+          <p class="section-desc">スプレッドシートと連携していないため、このままおとな用の番号を消せます。</p>
+        `;
+      }
+      openModal('modalForgotPin');
+    }
+
+    function confirmResetPin() {
+      if (isGasConfigured()) {
+        const entered = (document.getElementById('resetPinApiKey').value || '').trim();
+        if (entered !== state.settings.apiKey) {
+          document.getElementById('forgotPinError').textContent = '合言葉が一致しません。';
+          return;
+        }
+      }
+      state.settings.pin = '';
+      saveLocal();
+      closeModal('modalForgotPin');
+      showToast('おとな用の番号を消しました');
+      if (state.pinTargetScreen) {
+        showScreen(state.pinTargetScreen);
+      }
+    }
+
+    /* ============================
+       設定画面
+       ============================ */
+    function renderSettings() {
+      document.getElementById('inputGasUrl').value = state.settings.gasUrl || '';
+      document.getElementById('inputApiKey').value = state.settings.apiKey || '';
+      document.getElementById('inputPin').value = state.settings.pin || '';
+      document.getElementById('settingsMessage').textContent = '';
+    }
+
+    function exitSettings() {
+      if (state.currentChildId && getCurrentChild()) {
+        showScreen('home');
+      } else {
+        showScreen('login');
+      }
+    }
+
+    function saveSettings() {
+      const gasUrl = document.getElementById('inputGasUrl').value.trim();
+      const apiKey = document.getElementById('inputApiKey').value.trim();
+      const pin = document.getElementById('inputPin').value.trim();
+
+      if (pin && !/^\d{4}$/.test(pin)) {
+        document.getElementById('settingsMessage').innerHTML =
+          '<span class="error-text">おとな用の番号は4けたの数字で入れてください（空欄もOK）。</span>';
+        return;
+      }
+
+      state.settings = { gasUrl, apiKey, pin };
+      saveLocal();
+      document.getElementById('settingsMessage').innerHTML =
+        '<span style="color:var(--primary-dark);">設定を保存しました！</span>';
+      showToast('設定を保存しました');
+
+      if (isGasConfigured()) {
+        syncWithGas(false);
+      }
+    }
+
+    async function testConnection() {
+      saveSettings();
+      if (!isGasConfigured()) {
+        document.getElementById('settingsMessage').innerHTML =
+          '<span class="error-text">GAS の URL と合言葉を入力してください。</span>';
+        return;
+      }
+      document.getElementById('settingsMessage').textContent = '接続して同期しています...';
+      const ok = await syncWithGas(true);
+      if (ok) {
+        document.getElementById('settingsMessage').innerHTML =
+          '<span style="color:var(--primary-dark);">接続＆同期に成功しました！</span>';
+      } else {
+        document.getElementById('settingsMessage').innerHTML =
+          '<span class="error-text">接続できませんでした。URL・合言葉・GASデプロイ設定を確認してください。</span>';
+      }
+    }
+
+    /* ============================
+       GAS との同期ロジック
+       ============================ */
+    function countUnsynced() {
+      const uc = state.children.filter(c => c._unsynced).length;
+      const ur = state.records.filter(r => r._unsynced).length;
+      return uc + ur;
+    }
+
+    function updateSyncBadge() {
+      const btn = document.getElementById('syncStatusBtn');
+      const txt = document.getElementById('syncStatusText');
+      const unsynced = countUnsynced();
+
+      btn.classList.remove('unsynced', 'synced');
+
+      if (!isGasConfigured()) {
+        txt.textContent = '📱 iPadのみ保存';
+        return;
+      }
+      if (state.isSyncing) {
+        txt.textContent = '🔄 どうき中...';
+        return;
+      }
+      if (unsynced > 0) {
+        btn.classList.add('unsynced');
+        txt.textContent = `☁️ 未送信 ${unsynced}けん（おして送信）`;
+      } else {
+        btn.classList.add('synced');
+        txt.textContent = '☁️ どうきずみ';
+      }
+    }
+
+    async function syncWithGas(showFeedback) {
+      if (!isGasConfigured()) {
+        if (showFeedback) showToast('設定からスプレッドシートを連携できます');
+        return false;
+      }
+      if (state.isSyncing) return false;
+
+      state.isSyncing = true;
+      updateSyncBadge();
+
+      try {
+        const unsyncedChildren = state.children
+          .filter(c => c._unsynced)
+          .map(({ _unsynced, ...rest }) => rest);
+
+        const unsyncedRecords = state.records
+          .filter(r => r._unsynced)
+          .map(({ _unsynced, ...rest }) => rest);
+
+        const res = await fetch(state.settings.gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            apiKey: state.settings.apiKey,
+            action: 'sync',
+            children: unsyncedChildren,
+            records: unsyncedRecords
+          })
+        });
+
+        const data = await res.json();
+        if (!data.ok) {
+          throw new Error(data.error || '同期エラー');
+        }
+
+        // サーバーからの全データとローカル未送信データをマージ（重複排除）
+        mergeRemoteData(data.children || [], data.records || [], data.syncedChildIds || [], data.syncedRecordIds || []);
+        saveLocal();
+
+        // 表示中の画面を最新化
+        if (document.getElementById('screen-login').classList.contains('active')) renderLogin();
+        if (document.getElementById('screen-home').classList.contains('active')) renderHome();
+        if (document.getElementById('screen-history').classList.contains('active')) renderHistory();
+
+        if (showFeedback) showToast('スプレッドシートと同期しました！');
+        return true;
+      } catch (err) {
+        console.error('Sync failed:', err);
+        if (showFeedback) showToast('同期できませんでした（iPadに保存済みです）');
+        return false;
+      } finally {
+        state.isSyncing = false;
+        updateSyncBadge();
+      }
+    }
+
+    function mergeRemoteData(remoteChildren, remoteRecords, syncedChildIds, syncedRecordIds) {
+      const syncedChildSet = new Set(syncedChildIds);
+      const syncedRecordSet = new Set(syncedRecordIds);
+
+      // Children マージ
+      const childMap = new Map();
+      remoteChildren.forEach(c => {
+        if (c.childId) childMap.set(c.childId, Object.assign({}, c, { _unsynced: false }));
+      });
+      state.children.forEach(c => {
+        if (!childMap.has(c.childId)) {
+          childMap.set(
+            c.childId,
+            Object.assign({}, c, { _unsynced: !syncedChildSet.has(c.childId) && Boolean(c._unsynced) })
+          );
+        }
+      });
+      state.children = Array.from(childMap.values());
+
+      // Records マージ
+      const recMap = new Map();
+      remoteRecords.forEach(r => {
+        if (r.recordId) recMap.set(r.recordId, Object.assign({}, r, { _unsynced: false }));
+      });
+      state.records.forEach(r => {
+        if (!recMap.has(r.recordId)) {
+          recMap.set(
+            r.recordId,
+            Object.assign({}, r, { _unsynced: !syncedRecordSet.has(r.recordId) && Boolean(r._unsynced) })
+          );
+        }
+      });
+      state.records = Array.from(recMap.values());
+    }
+
+    /* ============================
+       起動処理
+       ============================ */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateSyncBadge();
+
+      if (state.currentChildId && getCurrentChild()) {
+        showScreen('home');
+      } else {
+        showScreen('login');
+      }
+
+      // 起動時にオンライン＆設定済みならバックグラウンド同期
+      if (navigator.onLine && isGasConfigured()) {
+        syncWithGas(false);
+      }
+    });
+
+    window.addEventListener('online', () => {
+      if (isGasConfigured() && countUnsynced() > 0) {
+        syncWithGas(false);
+      }
+    });
+  </script>
+</body>
+</html>
