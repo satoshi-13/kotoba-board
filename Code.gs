@@ -1,11 +1,17 @@
 /**
- * ことばボード - Google Apps Script バックエンド (Code.gs)
+ * ことばボード - Google Apps Script バックエンド (Code.gs) v3
  * スプレッドシートにバインドして「ウェブアプリ」としてデプロイしてください。
  * プロジェクトの設定 > スクリプト プロパティ に「API_KEY」を設定する必要があります。
+ *
+ * v3 追加機能:
+ * - images シートを自動作成し、AIで出力したふりかえり画像を記録（recordId）・場面ごとに紐付け管理
+ * - 画像本体は Google ドライブの「ことばボード_ふりかえり画像」フォルダに自動保存
  */
 
 const SHEET_CHILDREN = 'children';
 const SHEET_RECORDS = 'records';
+const SHEET_IMAGES = 'images';
+const DRIVE_FOLDER_NAME = 'ことばボード_ふりかえり画像';
 
 const CHILDREN_HEADERS = ['childId', 'name', 'createdAt'];
 const RECORDS_HEADERS = [
@@ -24,11 +30,21 @@ const RECORDS_HEADERS = [
   'resumeTrigger',
   'parentMemo'
 ];
+const IMAGES_HEADERS = [
+  'imageId',
+  'childId',
+  'recordId',
+  'sceneTag',
+  'title',
+  'memo',
+  'driveFileId',
+  'createdAt'
+];
 
 function doGet() {
   return createJsonResponse({
     ok: true,
-    message: 'ことばボード API は稼働しています。POST リクエストで連携してください。'
+    message: 'ことばボード API (v3) は稼働しています。POST リクエストで連携してください。'
   });
 }
 
@@ -58,6 +74,7 @@ function doPost(e) {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const childrenSheet = ensureSheetWithHeaders(ss, SHEET_CHILDREN, CHILDREN_HEADERS);
     const recordsSheet = ensureSheetWithHeaders(ss, SHEET_RECORDS, RECORDS_HEADERS);
+    const imagesSheet = ensureSheetWithHeaders(ss, SHEET_IMAGES, IMAGES_HEADERS);
 
     const action = payload.action || 'sync';
 
@@ -80,14 +97,109 @@ function doPost(e) {
 
         const allChildren = readSheetAsObjects(childrenSheet);
         const allRecords = readSheetAsObjects(recordsSheet);
+        const allImages = readSheetAsObjects(imagesSheet);
 
         return createJsonResponse({
           ok: true,
           syncedChildIds: syncedChildIds,
           syncedRecordIds: syncedRecordIds,
           children: allChildren,
-          records: allRecords
+          records: allRecords,
+          images: allImages
         });
+      } finally {
+        lock.releaseLock();
+      }
+    }
+
+    if (action === 'uploadImage') {
+      const lock = LockService.getScriptLock();
+      lock.waitLock(20000);
+      try {
+        const meta = payload.image || {};
+        const dataUrl = payload.dataUrl || '';
+        if (!meta.imageId || !dataUrl) {
+          return createJsonResponse({ ok: false, error: '画像データが不足しています。' });
+        }
+
+        // すでに登録済みかチェック
+        const existing = readSheetAsObjects(imagesSheet).find(function (row) {
+          return row.imageId === String(meta.imageId);
+        });
+        if (existing) {
+          return createJsonResponse({
+            ok: true,
+            imageId: existing.imageId,
+            driveFileId: existing.driveFileId
+          });
+        }
+
+        const folder = getOrCreateImageFolder();
+        const parsed = parseDataUrl(dataUrl);
+        const ext = parsed.mimeType.indexOf('png') >= 0 ? 'png' : 'jpg';
+        const fileName = (meta.childId || 'child') + '_' + meta.imageId + '.' + ext;
+        const blob = Utilities.newBlob(
+          Utilities.base64Decode(parsed.base64),
+          parsed.mimeType,
+          fileName
+        );
+        const file = folder.createFile(blob);
+        const driveFileId = file.getId();
+
+        const rowItem = {
+          imageId: String(meta.imageId),
+          childId: String(meta.childId || ''),
+          recordId: String(meta.recordId || ''),
+          sceneTag: String(meta.sceneTag || ''),
+          title: String(meta.title || ''),
+          memo: String(meta.memo || ''),
+          driveFileId: driveFileId,
+          createdAt: String(meta.createdAt || new Date().toISOString())
+        };
+        upsertRowsById(imagesSheet, [rowItem], 'imageId');
+
+        return createJsonResponse({
+          ok: true,
+          imageId: rowItem.imageId,
+          driveFileId: driveFileId
+        });
+      } finally {
+        lock.releaseLock();
+      }
+    }
+
+    if (action === 'getImage') {
+      const driveFileId = String(payload.driveFileId || '').trim();
+      if (!driveFileId) {
+        return createJsonResponse({ ok: false, error: 'driveFileId が指定されていません。' });
+      }
+      const file = DriveApp.getFileById(driveFileId);
+      const blob = file.getBlob();
+      const mimeType = blob.getContentType() || 'image/jpeg';
+      const base64 = Utilities.base64Encode(blob.getBytes());
+      return createJsonResponse({
+        ok: true,
+        dataUrl: 'data:' + mimeType + ';base64,' + base64
+      });
+    }
+
+    if (action === 'deleteImage') {
+      const lock = LockService.getScriptLock();
+      lock.waitLock(15000);
+      try {
+        const imageId = String(payload.imageId || '').trim();
+        if (!imageId) {
+          return createJsonResponse({ ok: false, error: 'imageId が指定されていません。' });
+        }
+        const deletedDriveId = deleteRowById(imagesSheet, imageId, 'imageId', 'driveFileId');
+        if (deletedDriveId) {
+          try {
+            DriveApp.getFileById(deletedDriveId).setTrashed(true);
+          } catch (driveErr) {
+            // すでに削除済み等の場合は無視
+          }
+        }
+        return createJsonResponse({ ok: true, imageId: imageId });
       } finally {
         lock.releaseLock();
       }
@@ -102,9 +214,22 @@ function doPost(e) {
   }
 }
 
-/**
- * シートが存在しなければ作成し、不足しているヘッダー列があれば末尾に自動追加する
- */
+function getOrCreateImageFolder() {
+  const folders = DriveApp.getFoldersByName(DRIVE_FOLDER_NAME);
+  if (folders.hasNext()) {
+    return folders.next();
+  }
+  return DriveApp.createFolder(DRIVE_FOLDER_NAME);
+}
+
+function parseDataUrl(dataUrl) {
+  const match = String(dataUrl).match(/^data:([^;]+);base64,(.+)$/);
+  if (!match) {
+    return { mimeType: 'image/jpeg', base64: String(dataUrl) };
+  }
+  return { mimeType: match[1], base64: match[2] };
+}
+
 function ensureSheetWithHeaders(ss, sheetName, requiredHeaders) {
   let sheet = ss.getSheetByName(sheetName);
   if (!sheet) {
@@ -141,9 +266,6 @@ function ensureSheetWithHeaders(ss, sheetName, requiredHeaders) {
   return sheet;
 }
 
-/**
- * ID 列で重複チェックし、未登録の行だけを追加する
- */
 function upsertRowsById(sheet, items, idKey) {
   const syncedIds = [];
   if (!items || items.length === 0) return syncedIds;
@@ -179,7 +301,6 @@ function upsertRowsById(sheet, items, idKey) {
 
     syncedIds.push(idVal);
 
-    // すでにシートにあれば二重登録しない
     if (existingIds[idVal]) continue;
     existingIds[idVal] = true;
 
@@ -201,9 +322,29 @@ function upsertRowsById(sheet, items, idKey) {
   return syncedIds;
 }
 
-/**
- * シート全行をヘッダー名キーのオブジェクト配列に変換して返す
- */
+function deleteRowById(sheet, idVal, idKey, returnColKey) {
+  const lastRow = sheet.getLastRow();
+  const lastCol = sheet.getLastColumn();
+  if (lastRow < 2 || lastCol === 0) return '';
+
+  const values = sheet.getRange(1, 1, lastRow, lastCol).getValues();
+  const headers = values[0].map(function (h) {
+    return String(h).trim();
+  });
+  const idCol = headers.indexOf(idKey);
+  const retCol = returnColKey ? headers.indexOf(returnColKey) : -1;
+  if (idCol === -1) return '';
+
+  for (let r = values.length - 1; r >= 1; r--) {
+    if (String(values[r][idCol]).trim() === idVal) {
+      const retVal = retCol >= 0 ? String(values[r][retCol] || '') : '';
+      sheet.deleteRow(r + 1);
+      return retVal;
+    }
+  }
+  return '';
+}
+
 function readSheetAsObjects(sheet) {
   const lastRow = sheet.getLastRow();
   const lastCol = sheet.getLastColumn();

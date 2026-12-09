@@ -55,7 +55,7 @@
     }
 
     .app-container {
-      max-width: 820px;
+      max-width: 840px;
       margin: 0 auto;
       padding: 20px 20px 60px;
       min-height: 100vh;
@@ -262,6 +262,11 @@
       margin: 0 0 18px;
       color: var(--primary-dark);
     }
+    .home-hero-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
     .home-subgrid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -282,6 +287,10 @@
       font-size: 1.05rem;
       color: var(--text);
       box-shadow: var(--shadow);
+    }
+    .menu-tile.highlight {
+      border-color: #f0c297;
+      background: linear-gradient(135deg, #fffaf4 0%, #fdf1e6 100%);
     }
     .menu-tile .icon {
       font-size: 1.9rem;
@@ -419,7 +428,7 @@
       margin-bottom: 6px;
       font-size: 1rem;
     }
-    .input, .textarea {
+    .input, .textarea, .select {
       width: 100%;
       border: 2px solid var(--border);
       border-radius: var(--radius-sm);
@@ -429,7 +438,7 @@
       color: var(--text);
       outline: none;
     }
-    .input:focus, .textarea:focus {
+    .input:focus, .textarea:focus, .select:focus {
       border-color: var(--primary);
     }
     .textarea {
@@ -464,7 +473,7 @@
       border: 1.5px solid var(--border);
       border-radius: var(--radius-sm);
       padding: 16px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       background: #fff;
     }
     .record-head {
@@ -493,6 +502,10 @@
       background: var(--accent-light);
       color: #8f4e16;
     }
+    .tag.scene {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
     .record-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -510,6 +523,136 @@
       border-left: 4px solid #8a77b8;
       border-radius: 8px;
       font-size: 0.9rem;
+    }
+
+    /* Attached images inside record */
+    .record-images-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+    .record-images-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .thumb-strip {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .thumb-card {
+      width: 128px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--surface-soft);
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+    .thumb-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+    .thumb-img-wrap {
+      width: 100%;
+      height: 110px;
+      background: #eceae4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .thumb-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .thumb-caption {
+      padding: 6px 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      background: #fff;
+    }
+
+    /* Gallery Screen */
+    .filter-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .chip-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .chip-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .gallery-card {
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: #fff;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .gallery-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+    .gallery-img-wrap {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background: #f2efe9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .gallery-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .gallery-body {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .gallery-title {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--text);
+    }
+    .gallery-meta {
+      font-size: 0.82rem;
+      color: var(--text-sub);
     }
 
     /* Report & Charts */
@@ -619,12 +762,13 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(30, 38, 37, 0.5);
+      background: rgba(30, 38, 37, 0.55);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 16px;
       z-index: 1000;
+      overflow-y: auto;
     }
     .modal-backdrop.open {
       display: flex;
@@ -634,13 +778,51 @@
       border-radius: var(--radius);
       padding: 24px;
       width: 100%;
-      max-width: 420px;
-      box-shadow: 0 12px 36px rgba(0,0,0,0.2);
+      max-width: 480px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 12px 36px rgba(0,0,0,0.22);
+    }
+    .modal.modal-viewer {
+      max-width: 760px;
+      padding: 18px;
     }
     .modal-title {
       font-size: 1.25rem;
       font-weight: 800;
       margin: 0 0 10px;
+    }
+
+    .preview-box {
+      width: 100%;
+      max-height: 260px;
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 14px;
+      min-height: 140px;
+      color: var(--text-sub);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .preview-box img {
+      max-width: 100%;
+      max-height: 256px;
+      object-fit: contain;
+    }
+
+    .viewer-img {
+      width: 100%;
+      max-height: 68vh;
+      object-fit: contain;
+      border-radius: 12px;
+      background: #f5f3ee;
+      display: block;
+      margin: 0 auto 14px;
     }
 
     /* PIN Pad */
@@ -723,6 +905,7 @@
       .scale-btn .num { font-size: 1.4rem; }
       .bar-label { width: 105px; }
       .stat-row { grid-template-columns: 1fr; }
+      .gallery-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
     }
   </style>
 </head>
@@ -755,12 +938,19 @@
     <section id="screen-home" class="screen">
       <div class="home-hero">
         <div id="homeGreeting" class="home-greeting">こんにちは！</div>
-        <button class="btn btn-primary btn-lg btn-block" onclick="startWizard()">
-          ✏️ きろくを はじめる
-        </button>
+        <div class="home-hero-actions">
+          <button class="btn btn-primary btn-lg btn-block" onclick="startWizard()">
+            ✏️ きろくを はじめる
+          </button>
+        </div>
       </div>
 
       <div class="home-subgrid">
+        <button class="menu-tile highlight" onclick="openGallery()">
+          <span class="icon">🖼️</span>
+          <span>ふりかえり ずかん</span>
+          <span id="homeImageCount" class="lock-tag">0まい（AIがぞう）</span>
+        </button>
         <button class="menu-tile" onclick="openHistory()">
           <span class="icon">📖</span>
           <span>これまでの きろく</span>
@@ -776,10 +966,11 @@
           <span>せってい</span>
           <span id="settingsLockLabel" class="lock-tag">おとな用</span>
         </button>
-        <button class="menu-tile" onclick="switchChild()">
-          <span class="icon">🔄</span>
-          <span>ひとを かえる</span>
-          <span class="lock-tag">ログインがめんへ</span>
+      </div>
+
+      <div style="text-align: center; margin-top: 16px;">
+        <button class="btn btn-soft btn-sm" onclick="switchChild()">
+          🔄 ひとを かえる（ログインがめんへ）
         </button>
       </div>
     </section>
@@ -825,7 +1016,28 @@
           <h2 class="section-title" style="margin: 0;">📖 これまでの きろく</h2>
           <button class="btn btn-soft btn-sm" onclick="showScreen('home')">← もどる</button>
         </div>
+        <p class="section-desc" style="margin-bottom: 14px;">
+          それぞれの きろく（もんだい）に、AIで作った ふりかえり画像を 紐付けて残せます。
+        </p>
         <div id="historyList"></div>
+      </div>
+    </section>
+
+    <!-- 5.5 ふりかえりずかん（AI画像ギャラリー）画面 -->
+    <section id="screen-gallery" class="screen">
+      <div class="card">
+        <div class="top-bar" style="margin-bottom: 12px;">
+          <h2 class="section-title" style="margin: 0;">🖼️ ふりかえり ずかん</h2>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn btn-accent btn-sm" onclick="openImageUploadModal('')">＋ 画像を とりこむ</button>
+            <button class="btn btn-soft btn-sm" onclick="showScreen('home')">← もどる</button>
+          </div>
+        </div>
+        <p class="section-desc" style="margin-bottom: 14px;">
+          AIで作った ふりかえりシートを 場面（もんだい）ごとに いつでも 見返せるよ。
+        </p>
+        <div id="galleryFilters" class="filter-chips"></div>
+        <div id="galleryGrid" class="gallery-grid"></div>
       </div>
     </section>
 
@@ -851,11 +1063,12 @@
       <div class="card">
         <h3 class="section-title">🎨 AIにわたす ふりかえりテキスト（子ども用イラスト指示つき）</h3>
         <p class="section-desc">
-          このまま画像生成AIやチャットAIに貼り付けると、子どもと一緒に見て納得できる「イラスト付きふりかえりシート」を作る指示まで含まれています。
+          AIで画像を作ったら、「画像をとりこむ」から記録に紐付けて保存すると、いつでも子どもと一緒に見返せます。
         </p>
         <div style="display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">
           <button class="btn btn-primary" onclick="copyReportMarkdown()">📋 テキストをコピー</button>
           <button class="btn btn-soft" onclick="downloadReportMarkdown()">💾 .md ファイルで保存</button>
+          <button class="btn btn-accent" onclick="openImageUploadModal('')">🖼️ できた画像を とりこむ</button>
         </div>
         <textarea id="reportMarkdown" class="md-preview" readonly></textarea>
       </div>
@@ -902,11 +1115,65 @@
       <h3 class="modal-title">＋ あたらしく とうろく</h3>
       <p class="section-desc" style="margin-bottom: 12px;">なまえを いれてね（5けたのIDは じどうで きまります）。</p>
       <div class="field-group">
-        <input id="newChildName" class="input" type="text" placeholder="なまえ（例：はると）" maxlength="20" />
+        <input id="newChildName" class="input" type="text" placeholder="なまえ（例：ゆうひ）" maxlength="20" />
       </div>
       <div style="display: flex; gap: 10px;">
         <button class="btn btn-soft" style="flex: 1;" onclick="closeModal('modalAddChild')">キャンセル</button>
         <button class="btn btn-primary" style="flex: 1;" onclick="registerChild()">とうろく</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI画像取り込み＆紐付けモーダル -->
+  <div id="modalUploadImage" class="modal-backdrop">
+    <div class="modal">
+      <h3 class="modal-title">🖼️ ふりかえり画像を とりこむ</h3>
+      <p class="section-desc" style="margin-bottom: 12px;">AIで作った画像を選んで、記録（もんだい）や場面に紐付けます。</p>
+
+      <input id="imageFileInput" type="file" accept="image/*" style="display: none;" onchange="handleImageFileSelected(event)" />
+      <div id="uploadPreviewBox" class="preview-box" onclick="document.getElementById('imageFileInput').click()">
+        📷 ここを押して 画像をえらぶ
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="uploadLinkRecord">紐付ける記録（もんだい）</label>
+        <select id="uploadLinkRecord" class="select" onchange="onUploadRecordChanged()"></select>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="uploadSceneTag">場面・テーマ（絞り込み用）</label>
+        <select id="uploadSceneTag" class="select"></select>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="uploadTitle">タイトル</label>
+        <input id="uploadTitle" class="input" type="text" placeholder="例：あさ・いえ の ふりかえりずかん" maxlength="40" />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="uploadMemo">ひとことメモ（任意）</label>
+        <input id="uploadMemo" class="input" type="text" placeholder="例：しずかな場所へいく作戦をきめた！" maxlength="100" />
+      </div>
+
+      <div style="display: flex; gap: 10px;">
+        <button class="btn btn-soft" style="flex: 1;" onclick="closeModal('modalUploadImage')">キャンセル</button>
+        <button class="btn btn-primary" style="flex: 1;" onclick="saveUploadedImage()">ほぞん する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 画像ビューアモーダル（子どもと一緒に大きく見る） -->
+  <div id="modalImageViewer" class="modal-backdrop" onclick="if(event.target===this) closeModal('modalImageViewer')">
+    <div class="modal modal-viewer">
+      <div class="top-bar" style="margin-bottom: 10px;">
+        <h3 id="viewerTitle" class="modal-title" style="margin: 0;">ふりかえり画像</h3>
+        <button class="btn btn-soft btn-sm" onclick="closeModal('modalImageViewer')">✕ とじる</button>
+      </div>
+      <img id="viewerImg" class="viewer-img" src="" alt="ふりかえり画像" />
+      <div id="viewerInfo" style="font-size: 0.92rem; color: var(--text-sub); margin-bottom: 12px;"></div>
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <button id="viewerJumpRecordBtn" class="btn btn-soft btn-sm" style="display:none;" onclick="jumpToLinkedRecord()">📖 紐付いた記録を見る</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteCurrentViewerImage()">🗑️ この画像を消す</button>
       </div>
     </div>
   </div>
@@ -962,6 +1229,7 @@
     const STORAGE_KEYS = {
       CHILDREN: 'kotobaboard_children_v1',
       RECORDS: 'kotobaboard_records_v1',
+      IMAGES: 'kotobaboard_images_v1',
       SETTINGS: 'kotobaboard_settings_v1',
       CURRENT_CHILD: 'kotobaboard_current_child_v1'
     };
@@ -1031,22 +1299,116 @@
     let state = {
       children: [],
       records: [],
+      images: [],
       settings: { gasUrl: '', apiKey: '', pin: '' },
       currentChildId: null,
       reportPeriod: 7,
+      galleryFilter: 'all',
       wizardSteps: [],
       wizardIndex: 0,
       draft: {},
       pinBuffer: '',
       pinTargetScreen: null,
       isSyncing: false,
-      lastSyncError: ''
+      lastSyncError: '',
+      pendingUploadDataUrl: '',
+      viewingImageId: null
     };
 
+    /* ============================
+       IndexedDB（画像本体の大容量保存）
+       ============================ */
+    const ImageDB = {
+      dbPromise: null,
+      open() {
+        if (this.dbPromise) return this.dbPromise;
+        this.dbPromise = new Promise((resolve, reject) => {
+          const req = indexedDB.open('KotobaBoardImagesDB', 1);
+          req.onupgradeneeded = e => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains('blobs')) {
+              db.createObjectStore('blobs', { keyPath: 'imageId' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+        return this.dbPromise;
+      },
+      async put(imageId, dataUrl) {
+        const db = await this.open();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction('blobs', 'readwrite');
+          tx.objectStore('blobs').put({ imageId, dataUrl });
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      },
+      async get(imageId) {
+        const db = await this.open();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction('blobs', 'readonly');
+          const req = tx.objectStore('blobs').get(imageId);
+          req.onsuccess = () => resolve(req.result ? req.result.dataUrl : null);
+          req.onerror = () => reject(req.error);
+        });
+      },
+      async remove(imageId) {
+        const db = await this.open();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction('blobs', 'readwrite');
+          tx.objectStore('blobs').delete(imageId);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+    };
+
+    const imageMemoryCache = new Map();
+
+    async function getImageDataUrl(imgMeta) {
+      if (!imgMeta) return null;
+      if (imageMemoryCache.has(imgMeta.imageId)) {
+        return imageMemoryCache.get(imgMeta.imageId);
+      }
+      const localData = await ImageDB.get(imgMeta.imageId);
+      if (localData) {
+        imageMemoryCache.set(imgMeta.imageId, localData);
+        return localData;
+      }
+      // 別端末でアップロードされた画像なら GAS (Google Drive) から取得してキャッシュ
+      if (imgMeta.driveFileId && isGasConfigured()) {
+        try {
+          const res = await fetch(state.settings.gasUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              apiKey: state.settings.apiKey,
+              action: 'getImage',
+              driveFileId: imgMeta.driveFileId
+            })
+          });
+          const data = await res.json();
+          if (data.ok && data.dataUrl) {
+            await ImageDB.put(imgMeta.imageId, data.dataUrl);
+            imageMemoryCache.set(imgMeta.imageId, data.dataUrl);
+            return data.dataUrl;
+          }
+        } catch (e) {
+          console.error('Failed to fetch remote image:', e);
+        }
+      }
+      return null;
+    }
+
+    /* ============================
+       ローカルストレージ読み書き
+       ============================ */
     function loadState() {
       try {
         state.children = JSON.parse(localStorage.getItem(STORAGE_KEYS.CHILDREN) || '[]');
         state.records = JSON.parse(localStorage.getItem(STORAGE_KEYS.RECORDS) || '[]');
+        state.images = JSON.parse(localStorage.getItem(STORAGE_KEYS.IMAGES) || '[]');
         state.settings = Object.assign(
           { gasUrl: '', apiKey: '', pin: '' },
           JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || '{}')
@@ -1060,6 +1422,7 @@
     function saveLocal() {
       localStorage.setItem(STORAGE_KEYS.CHILDREN, JSON.stringify(state.children));
       localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(state.records));
+      localStorage.setItem(STORAGE_KEYS.IMAGES, JSON.stringify(state.images));
       localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
       if (state.currentChildId) {
         localStorage.setItem(STORAGE_KEYS.CURRENT_CHILD, state.currentChildId);
@@ -1080,6 +1443,13 @@
         .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
     }
 
+    function getCurrentChildImages() {
+      if (!state.currentChildId) return [];
+      return state.images
+        .filter(img => img.childId === state.currentChildId)
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    }
+
     function isGasConfigured() {
       return Boolean(state.settings.gasUrl && state.settings.apiKey);
     }
@@ -1093,6 +1463,7 @@
       if (name === 'login') renderLogin();
       if (name === 'home') renderHome();
       if (name === 'history') renderHistory();
+      if (name === 'gallery') renderGallery();
       if (name === 'report') renderReport();
       if (name === 'settings') renderSettings();
     }
@@ -1133,6 +1504,9 @@
       return `${y}/${m}/${day} ${h}:${min}`;
     }
 
+    /* ============================
+       ログイン＆子ども登録
+       ============================ */
     function renderLogin() {
       const listEl = document.getElementById('childList');
       let html = '';
@@ -1208,6 +1582,9 @@
       showScreen('login');
     }
 
+    /* ============================
+       ホーム画面
+       ============================ */
     function renderHome() {
       const child = getCurrentChild();
       if (!child) {
@@ -1215,14 +1592,17 @@
         return;
       }
       document.getElementById('homeGreeting').textContent = `${child.name} の ことばボード`;
-      const count = getCurrentChildRecords().length;
-      document.getElementById('homeRecordCount').textContent = `${count}けん`;
+      document.getElementById('homeRecordCount').textContent = `${getCurrentChildRecords().length}けん`;
+      document.getElementById('homeImageCount').textContent = `${getCurrentChildImages().length}まい（AIがぞう）`;
 
       const lockText = state.settings.pin ? '🔒 おとな用（番号あり）' : 'おとな用';
       document.getElementById('reportLockLabel').textContent = lockText;
       document.getElementById('settingsLockLabel').textContent = lockText;
     }
 
+    /* ============================
+       記録ウィザード（8ステップ）
+       ============================ */
     function startWizard() {
       const child = getCurrentChild();
       if (!child) return;
@@ -1471,12 +1851,16 @@
       syncWithGas(false);
     }
 
+    /* ============================
+       これまでの記録画面（画像紐付け表示）
+       ============================ */
     function openHistory() {
       showScreen('history');
     }
 
-    function renderHistory() {
+    async function renderHistory() {
       const records = getCurrentChildRecords();
+      const childImages = getCurrentChildImages();
       const container = document.getElementById('historyList');
 
       if (records.length === 0) {
@@ -1484,32 +1868,353 @@
         return;
       }
 
-      container.innerHTML = records.map(r => `
-        <div class="record-item">
-          <div class="record-head">
-            <span class="record-date">${escapeHtml(formatDateTime(r.createdAt))}</span>
-            <div style="display:flex; gap:6px;">
-              ${r.intensity && r.intensity !== NOT_SELECTED ? `<span class="tag">つらさ ${escapeHtml(r.intensity)}/5</span>` : ''}
-              ${r._unsynced ? `<span class="tag unsynced">未送信</span>` : ''}
+      container.innerHTML = records.map(r => {
+        const linkedImages = childImages.filter(img => img.recordId === r.recordId);
+        return `
+          <div class="record-item" id="rec-card-${escapeHtml(r.recordId)}">
+            <div class="record-head">
+              <span class="record-date">${escapeHtml(formatDateTime(r.createdAt))}</span>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                ${r.scene && r.scene !== NOT_SELECTED ? `<span class="tag scene">${escapeHtml(r.scene)}</span>` : ''}
+                ${r.intensity && r.intensity !== NOT_SELECTED ? `<span class="tag">つらさ ${escapeHtml(r.intensity)}/5</span>` : ''}
+                ${r._unsynced ? `<span class="tag unsynced">未送信</span>` : ''}
+              </div>
+            </div>
+            <div class="record-grid">
+              <div class="record-row"><strong>いつのこと:</strong>${escapeHtml(r.scene)}</div>
+              ${r.prevTryText ? `<div class="record-row"><strong>まえの作戦「${escapeHtml(r.prevTryText)}」:</strong>${escapeHtml(r.prevTryResult)}</div>` : ''}
+              <div class="record-row"><strong>いまどうしたい:</strong>${escapeHtml(r.wantNow)}</div>
+              <div class="record-row"><strong>からだ:</strong>${escapeHtml(r.bodyFeelings)}</div>
+              <div class="record-row"><strong>本人のことば:</strong>${escapeHtml(r.childWords)}</div>
+              <div class="record-row"><strong>つぎの作戦:</strong>${escapeHtml(r.nextTry)}</div>
+            </div>
+            <div class="record-adult-box">
+              <div><strong>待った時間:</strong> ${escapeHtml(r.waitTime)}</div>
+              <div><strong>再開のきっかけ:</strong> ${escapeHtml(r.resumeTrigger)}</div>
+              <div><strong>親のメモ:</strong> ${escapeHtml(r.parentMemo)}</div>
+            </div>
+            <div class="record-images-box">
+              <div class="record-images-head">
+                <strong style="font-size:0.9rem; color:var(--primary-dark);">🖼️ ふりかえり画像（${linkedImages.length}まい）</strong>
+                <button class="btn btn-soft btn-sm" onclick="openImageUploadModal('${escapeHtml(r.recordId)}')">＋ この記録に画像をつける</button>
+              </div>
+              ${linkedImages.length > 0 ? `
+                <div class="thumb-strip">
+                  ${linkedImages.map(img => `
+                    <div class="thumb-card" onclick="openImageViewer('${escapeHtml(img.imageId)}')">
+                      <div class="thumb-img-wrap">
+                        <img data-img-id="${escapeHtml(img.imageId)}" alt="${escapeHtml(img.title)}" />
+                      </div>
+                      <div class="thumb-caption">${escapeHtml(img.title || 'ふりかえり画像')}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
             </div>
           </div>
-          <div class="record-grid">
-            <div class="record-row"><strong>いつのこと:</strong>${escapeHtml(r.scene)}</div>
-            ${r.prevTryText ? `<div class="record-row"><strong>まえの作戦「${escapeHtml(r.prevTryText)}」:</strong>${escapeHtml(r.prevTryResult)}</div>` : ''}
-            <div class="record-row"><strong>いまどうしたい:</strong>${escapeHtml(r.wantNow)}</div>
-            <div class="record-row"><strong>からだ:</strong>${escapeHtml(r.bodyFeelings)}</div>
-            <div class="record-row"><strong>本人のことば:</strong>${escapeHtml(r.childWords)}</div>
-            <div class="record-row"><strong>つぎの作戦:</strong>${escapeHtml(r.nextTry)}</div>
-          </div>
-          <div class="record-adult-box">
-            <div><strong>待った時間:</strong> ${escapeHtml(r.waitTime)}</div>
-            <div><strong>再開のきっかけ:</strong> ${escapeHtml(r.resumeTrigger)}</div>
-            <div><strong>親のメモ:</strong> ${escapeHtml(r.parentMemo)}</div>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
+
+      // 画像サムネイルを非同期ロード
+      hydrateImageElements(container);
     }
 
+    /* ============================
+       ふりかえりずかん（ギャラリー画面）
+       ============================ */
+    function openGallery() {
+      showScreen('gallery');
+    }
+
+    function setGalleryFilter(tag) {
+      state.galleryFilter = tag;
+      renderGallery();
+    }
+
+    async function renderGallery() {
+      const allImages = getCurrentChildImages();
+      const filterEl = document.getElementById('galleryFilters');
+      const gridEl = document.getElementById('galleryGrid');
+
+      // 場面タグの一覧を作成
+      const tagsSet = new Set();
+      allImages.forEach(img => {
+        if (img.sceneTag) tagsSet.add(img.sceneTag);
+      });
+      const tags = ['all', ...Array.from(tagsSet)];
+
+      filterEl.innerHTML = tags.map(tag => `
+        <button class="chip-btn ${state.galleryFilter === tag ? 'active' : ''}"
+          onclick="setGalleryFilter('${escapeHtml(tag)}')">
+          ${tag === 'all' ? `すべて（${allImages.length}）` : escapeHtml(tag)}
+        </button>
+      `).join('');
+
+      const filtered = state.galleryFilter === 'all'
+        ? allImages
+        : allImages.filter(img => img.sceneTag === state.galleryFilter);
+
+      if (filtered.length === 0) {
+        gridEl.innerHTML = `
+          <div style="grid-column: 1 / -1; text-align:center; padding: 30px 10px; color: var(--text-sub);">
+            <div style="font-size: 2.5rem; margin-bottom: 8px;">🖼️</div>
+            <p style="margin:0 0 14px;">まだ ふりかえり画像が ありません。<br>AIで作った画像を とりこむと、いつでも ここで 見返せるよ！</p>
+            <button class="btn btn-accent" onclick="openImageUploadModal('')">＋ 画像を とりこむ</button>
+          </div>
+        `;
+        return;
+      }
+
+      gridEl.innerHTML = filtered.map(img => {
+        const rec = state.records.find(r => r.recordId === img.recordId);
+        return `
+          <div class="gallery-card" onclick="openImageViewer('${escapeHtml(img.imageId)}')">
+            <div class="gallery-img-wrap">
+              <img data-img-id="${escapeHtml(img.imageId)}" alt="${escapeHtml(img.title)}" />
+            </div>
+            <div class="gallery-body">
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                ${img.sceneTag ? `<span class="tag scene">${escapeHtml(img.sceneTag)}</span>` : ''}
+                ${img._unsynced ? `<span class="tag unsynced">未送信</span>` : ''}
+              </div>
+              <div class="gallery-title">${escapeHtml(img.title || 'ふりかえりずかん')}</div>
+              <div class="gallery-meta">
+                ${rec ? `紐付き：${escapeHtml(formatDateTime(rec.createdAt))}` : escapeHtml(formatDateTime(img.createdAt))}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      hydrateImageElements(gridEl);
+    }
+
+    async function hydrateImageElements(rootEl) {
+      const imgs = rootEl.querySelectorAll('img[data-img-id]');
+      for (const el of imgs) {
+        const imageId = el.getAttribute('data-img-id');
+        const meta = state.images.find(i => i.imageId === imageId);
+        if (!meta) continue;
+        const url = await getImageDataUrl(meta);
+        if (url) {
+          el.src = url;
+        } else {
+          el.alt = '読み込みできませんでした';
+        }
+      }
+    }
+
+    /* ============================
+       画像取り込み・圧縮・紐付けモーダル
+       ============================ */
+    function openImageUploadModal(preselectRecordId) {
+      const child = getCurrentChild();
+      if (!child) return;
+
+      state.pendingUploadDataUrl = '';
+      document.getElementById('imageFileInput').value = '';
+      document.getElementById('uploadPreviewBox').innerHTML = '📷 ここを押して 画像をえらぶ';
+
+      // 紐付け記録セレクトを構築
+      const records = getCurrentChildRecords();
+      const recSel = document.getElementById('uploadLinkRecord');
+      recSel.innerHTML =
+        `<option value="">（特定の記録に紐付けない・まとめ用）</option>` +
+        records.map(r => {
+          const shortWord = r.childWords && r.childWords !== NOT_SELECTED ? `「${r.childWords.slice(0, 12)}」` : '';
+          return `<option value="${escapeHtml(r.recordId)}">${escapeHtml(formatDateTime(r.createdAt))}｜${escapeHtml(r.scene)} ${escapeHtml(shortWord)}</option>`;
+        }).join('');
+      recSel.value = preselectRecordId || '';
+
+      // 場面タグセレクトを構築
+      const sceneSel = document.getElementById('uploadSceneTag');
+      sceneSel.innerHTML =
+        `<option value="まとめ">まとめ・全体</option>` +
+        SCENE_OPTIONS.map(o => `<option value="${escapeHtml(o.label)}">${o.emoji} ${escapeHtml(o.label)}</option>`).join('');
+
+      document.getElementById('uploadMemo').value = '';
+      onUploadRecordChanged();
+      openModal('modalUploadImage');
+    }
+
+    function onUploadRecordChanged() {
+      const recId = document.getElementById('uploadLinkRecord').value;
+      const rec = state.records.find(r => r.recordId === recId);
+      const sceneSel = document.getElementById('uploadSceneTag');
+      const titleInput = document.getElementById('uploadTitle');
+
+      if (rec) {
+        if (rec.scene && rec.scene !== NOT_SELECTED) {
+          sceneSel.value = rec.scene;
+        }
+        const datePart = formatDateTime(rec.createdAt).slice(5, 10);
+        titleInput.value = `${datePart} ${rec.scene !== NOT_SELECTED ? rec.scene : 'ふりかえり'} ずかん`;
+      } else {
+        sceneSel.value = 'まとめ';
+        const today = formatDateTime(new Date().toISOString()).slice(5, 10);
+        titleInput.value = `${today} ふりかえりずかん`;
+      }
+    }
+
+    function handleImageFileSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = e => {
+        compressImageDataUrl(e.target.result, 1280, 0.82).then(compressed => {
+          state.pendingUploadDataUrl = compressed;
+          document.getElementById('uploadPreviewBox').innerHTML = `<img src="${compressed}" alt="プレビュー" />`;
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function compressImageDataUrl(dataUrl, maxDim, quality) {
+      return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    async function saveUploadedImage() {
+      if (!state.pendingUploadDataUrl) {
+        showToast('画像をえらんでね');
+        return;
+      }
+
+      const imageId = 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+      const recordId = document.getElementById('uploadLinkRecord').value;
+      const sceneTag = document.getElementById('uploadSceneTag').value || 'まとめ';
+      const title = document.getElementById('uploadTitle').value.trim() || 'ふりかえりずかん';
+      const memo = document.getElementById('uploadMemo').value.trim();
+
+      const imgMeta = {
+        imageId,
+        childId: state.currentChildId,
+        recordId,
+        sceneTag,
+        title,
+        memo,
+        driveFileId: '',
+        createdAt: new Date().toISOString(),
+        _unsynced: true
+      };
+
+      await ImageDB.put(imageId, state.pendingUploadDataUrl);
+      imageMemoryCache.set(imageId, state.pendingUploadDataUrl);
+      state.images.push(imgMeta);
+      saveLocal();
+
+      closeModal('modalUploadImage');
+      showToast('ふりかえり画像を ほぞん したよ！');
+
+      if (document.getElementById('screen-history').classList.contains('active')) renderHistory();
+      if (document.getElementById('screen-gallery').classList.contains('active')) renderGallery();
+      if (document.getElementById('screen-home').classList.contains('active')) renderHome();
+
+      syncWithGas(false);
+    }
+
+    /* ============================
+       画像ビューア（拡大表示・削除）
+       ============================ */
+    async function openImageViewer(imageId) {
+      const meta = state.images.find(i => i.imageId === imageId);
+      if (!meta) return;
+
+      state.viewingImageId = imageId;
+      document.getElementById('viewerTitle').textContent = meta.title || 'ふりかえりずかん';
+      document.getElementById('viewerImg').src = '';
+
+      const rec = state.records.find(r => r.recordId === meta.recordId);
+      const infoParts = [];
+      if (meta.sceneTag) infoParts.push(`場面：${meta.sceneTag}`);
+      if (rec) infoParts.push(`紐付いた記録：${formatDateTime(rec.createdAt)}（${rec.scene}）`);
+      if (meta.memo) infoParts.push(`メモ：${meta.memo}`);
+      document.getElementById('viewerInfo').textContent = infoParts.join(' ／ ');
+
+      document.getElementById('viewerJumpRecordBtn').style.display = rec ? 'inline-flex' : 'none';
+      openModal('modalImageViewer');
+
+      const dataUrl = await getImageDataUrl(meta);
+      if (dataUrl) {
+        document.getElementById('viewerImg').src = dataUrl;
+      } else {
+        showToast('画像を読み込めませんでした');
+      }
+    }
+
+    function jumpToLinkedRecord() {
+      const meta = state.images.find(i => i.imageId === state.viewingImageId);
+      closeModal('modalImageViewer');
+      if (!meta || !meta.recordId) return;
+      showScreen('history');
+      setTimeout(() => {
+        const el = document.getElementById('rec-card-' + meta.recordId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.style.boxShadow = '0 0 0 4px rgba(74, 143, 140, 0.35)';
+          setTimeout(() => { el.style.boxShadow = ''; }, 1800);
+        }
+      }, 150);
+    }
+
+    async function deleteCurrentViewerImage() {
+      const imageId = state.viewingImageId;
+      if (!imageId) return;
+      if (!confirm('この ふりかえり画像を 消してもいい？')) return;
+
+      const meta = state.images.find(i => i.imageId === imageId);
+      state.images = state.images.filter(i => i.imageId !== imageId);
+      imageMemoryCache.delete(imageId);
+      await ImageDB.remove(imageId);
+      saveLocal();
+      closeModal('modalImageViewer');
+      showToast('画像を消しました');
+
+      if (document.getElementById('screen-history').classList.contains('active')) renderHistory();
+      if (document.getElementById('screen-gallery').classList.contains('active')) renderGallery();
+      if (document.getElementById('screen-home').classList.contains('active')) renderHome();
+
+      if (meta && meta.driveFileId && isGasConfigured()) {
+        fetch(state.settings.gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            apiKey: state.settings.apiKey,
+            action: 'deleteImage',
+            imageId: imageId
+          })
+        }).catch(err => console.error(err));
+      }
+    }
+
+    /* ============================
+       レポート＆グラフ＆AIプロンプト生成
+       ============================ */
     function setReportPeriod(period) {
       state.reportPeriod = period;
       document.querySelectorAll('.period-btn').forEach(btn => {
@@ -1708,6 +2413,9 @@
       showToast(`${filename} を保存しました`);
     }
 
+    /* ============================
+       おとな用PINロック
+       ============================ */
     function requestAdultAccess(targetScreen) {
       if (!state.settings.pin) {
         showScreen(targetScreen);
@@ -1787,6 +2495,9 @@
       }
     }
 
+    /* ============================
+       設定画面
+       ============================ */
     function renderSettings() {
       document.getElementById('inputGasUrl').value = state.settings.gasUrl || '';
       document.getElementById('inputApiKey').value = state.settings.apiKey || '';
@@ -1844,10 +2555,14 @@
       }
     }
 
+    /* ============================
+       GAS との同期ロジック（記録＋画像）
+       ============================ */
     function countUnsynced() {
       const uc = state.children.filter(c => c._unsynced).length;
       const ur = state.records.filter(r => r._unsynced).length;
-      return uc + ur;
+      const ui = state.images.filter(i => i._unsynced).length;
+      return uc + ur + ui;
     }
 
     function updateSyncBadge() {
@@ -1910,12 +2625,54 @@
           throw new Error(data.error || '同期エラー');
         }
 
-        mergeRemoteData(data.children || [], data.records || [], data.syncedChildIds || [], data.syncedRecordIds || []);
+        mergeRemoteData(
+          data.children || [],
+          data.records || [],
+          data.images || [],
+          data.syncedChildIds || [],
+          data.syncedRecordIds || []
+        );
         saveLocal();
+
+        // 未送信の画像を1枚ずつ Google ドライブへアップロード（v3 GAS対応）
+        const unsyncedImages = state.images.filter(img => img._unsynced);
+        for (const imgMeta of unsyncedImages) {
+          const dataUrl = await ImageDB.get(imgMeta.imageId);
+          if (!dataUrl) continue;
+          try {
+            const upRes = await fetch(state.settings.gasUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({
+                apiKey: state.settings.apiKey,
+                action: 'uploadImage',
+                image: {
+                  imageId: imgMeta.imageId,
+                  childId: imgMeta.childId,
+                  recordId: imgMeta.recordId,
+                  sceneTag: imgMeta.sceneTag,
+                  title: imgMeta.title,
+                  memo: imgMeta.memo,
+                  createdAt: imgMeta.createdAt
+                },
+                dataUrl: dataUrl
+              })
+            });
+            const upData = await upRes.json();
+            if (upData.ok) {
+              imgMeta.driveFileId = upData.driveFileId || imgMeta.driveFileId;
+              imgMeta._unsynced = false;
+              saveLocal();
+            }
+          } catch (imgErr) {
+            console.error('Image upload failed:', imgErr);
+          }
+        }
 
         if (document.getElementById('screen-login').classList.contains('active')) renderLogin();
         if (document.getElementById('screen-home').classList.contains('active')) renderHome();
         if (document.getElementById('screen-history').classList.contains('active')) renderHistory();
+        if (document.getElementById('screen-gallery').classList.contains('active')) renderGallery();
 
         if (showFeedback) showToast('スプレッドシートと同期しました！');
         return true;
@@ -1930,7 +2687,7 @@
       }
     }
 
-    function mergeRemoteData(remoteChildren, remoteRecords, syncedChildIds, syncedRecordIds) {
+    function mergeRemoteData(remoteChildren, remoteRecords, remoteImages, syncedChildIds, syncedRecordIds) {
       const syncedChildSet = new Set(syncedChildIds);
       const syncedRecordSet = new Set(syncedRecordIds);
 
@@ -1961,6 +2718,17 @@
         }
       });
       state.records = Array.from(recMap.values());
+
+      const imgMap = new Map();
+      remoteImages.forEach(img => {
+        if (img.imageId) imgMap.set(img.imageId, Object.assign({}, img, { _unsynced: false }));
+      });
+      state.images.forEach(img => {
+        if (!imgMap.has(img.imageId)) {
+          imgMap.set(img.imageId, img);
+        }
+      });
+      state.images = Array.from(imgMap.values());
     }
 
     window.addEventListener('DOMContentLoaded', () => {
