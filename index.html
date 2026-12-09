@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="ことばボード" />
@@ -10,6 +11,8 @@
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#4a8f8c" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="alternate icon" type="image/png" href="./icon-192.png" />
+  <link rel="shortcut icon" href="./favicon.ico" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
   <style>
     :root {
@@ -1036,7 +1039,8 @@
       draft: {},
       pinBuffer: '',
       pinTargetScreen: null,
-      isSyncing: false
+      isSyncing: false,
+      lastSyncError: ''
     };
 
     function loadState() {
@@ -1798,7 +1802,7 @@
       }
     }
 
-    function saveSettings() {
+    function saveSettings(skipSync = false) {
       const gasUrl = document.getElementById('inputGasUrl').value.trim();
       const apiKey = document.getElementById('inputApiKey').value.trim();
       const pin = document.getElementById('inputPin').value.trim();
@@ -1806,7 +1810,7 @@
       if (pin && !/^\d{4}$/.test(pin)) {
         document.getElementById('settingsMessage').innerHTML =
           '<span class="error-text">おとな用の番号は4けたの数字で入れてください（空欄もOK）。</span>';
-        return;
+        return false;
       }
 
       state.settings = { gasUrl, apiKey, pin };
@@ -1815,13 +1819,14 @@
         '<span style="color:var(--primary-dark);">設定を保存しました！</span>';
       showToast('設定を保存しました');
 
-      if (isGasConfigured()) {
+      if (!skipSync && isGasConfigured()) {
         syncWithGas(false);
       }
+      return true;
     }
 
     async function testConnection() {
-      saveSettings();
+      if (!saveSettings(true)) return;
       if (!isGasConfigured()) {
         document.getElementById('settingsMessage').innerHTML =
           '<span class="error-text">GAS の URL と合言葉を入力してください。</span>';
@@ -1833,8 +1838,9 @@
         document.getElementById('settingsMessage').innerHTML =
           '<span style="color:var(--primary-dark);">接続＆同期に成功しました！</span>';
       } else {
+        const detail = state.lastSyncError ? `（${escapeHtml(state.lastSyncError)}）` : '';
         document.getElementById('settingsMessage').innerHTML =
-          '<span class="error-text">接続できませんでした。URL・合言葉・GASデプロイ設定を確認してください。</span>';
+          `<span class="error-text">接続できませんでした${detail}。URL・合言葉・GASデプロイ設定を確認してください。</span>`;
       }
     }
 
@@ -1876,6 +1882,7 @@
       if (state.isSyncing) return false;
 
       state.isSyncing = true;
+      state.lastSyncError = '';
       updateSyncBadge();
 
       try {
@@ -1914,6 +1921,7 @@
         return true;
       } catch (err) {
         console.error('Sync failed:', err);
+        state.lastSyncError = err && err.message ? err.message : '通信エラー';
         if (showFeedback) showToast('同期できませんでした（iPadに保存済みです）');
         return false;
       } finally {
